@@ -1,0 +1,5636 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String               @id @default(cuid())
+  name                String?
+  email               String               @unique
+  password            String
+  activeCompanyId     String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  phone               String?
+  createdAccounts     Account[]
+  chatbot             ChatMemory[]
+  createdCompanies    Company[]            @relation("CompanyCreator")
+  companies           CompanyUser[]
+  conversations       Conversation[]
+  createdCustomers    Customer[]
+  createdItems        Item[]
+  journalEntries      JournalEntry[]
+  notifications       Notification[]
+  passwordResetTokens PasswordResetToken[]
+  productUnits        ProductUnit[]
+  createdTeams        Team[]               @relation("TeamCreator")
+  twoFactorAuth       TwoFactorAuth?
+  activeCompany       Company?             @relation("ActiveCompany", fields: [activeCompanyId], references: [id])
+  createdVendors      Vendor[]
+  createdPurchaseQuotations PurchaseQuotation[]
+
+  @@index([email])
+  @@index([activeCompanyId])
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Company {
+  id                        String                     @id @default(cuid())
+  name                      String
+  email                     String?
+  phone                     String?
+  city                      String?
+  state                     String?
+  country                   String?
+  industryType              String?
+  createdById               String
+  createdAt                 DateTime                   @default(now())
+  updatedAt                 DateTime                   @updatedAt
+  accountHolder             String?
+  accountNumber             String?
+  addressLine1              String?
+  addressLine2              String?
+  bankName                  String?
+  baseCurrency              String?                    @default("INR")
+  cin                       String?
+  displayName               String?
+  enableGst                 Boolean                    @default(true)
+  enableTds                 Boolean                    @default(false)
+  fyStartMonth              Int?                       @default(4)
+  gstin                     String?
+  ifscCode                  String?
+  legalName                 String?
+  logoUrl                   String?
+  bannerUrl                 String?
+  pan                       String?
+  placeOfSupply             String?
+  signatureUrl              String?
+  tan                       String?
+  upiId                     String?
+  website                   String?
+  zipcode                   String?
+  lastInvoiceNumber         Int                        @default(0)
+  lastSalesOrderNumber      Int                        @default(0)
+  lastPurchaseOrderNumber   Int                        @default(0)
+  lastEstimateNumber        Int                        @default(0)
+  lastCreditNoteNumber      Int                        @default(0)
+  lastBillNumber            Int                        @default(0)
+  lastVendorCreditNumber    Int                        @default(0)
+  invoicePrefix             String?                    @default("INV-")
+  salesOrderPrefix          String?                    @default("SO-")
+  poNumberPrefix            String?                    @default("PO-")
+  estimatePrefix            String?                    @default("EST-")
+  creditNotePrefix          String?                    @default("CN-")
+  billPrefix                String?                    @default("BILL-")
+  vendorCreditPrefix        String?                    @default("VC-")
+  appName                   String?                    @default("Accula")
+  supportEmail              String?
+  noreplyEmail              String?
+  primaryColor              String?                    @default("#4F46E5")
+  razorpayXKeyId            String?
+  razorpayXKeySecret        String?
+  razorpayXAccountNumber    String?
+  razorpayXWebhookSecret    String?
+  razorpayXEnabled          Boolean                    @default(false)
+  lastReceiptNumber         Int                        @default(0)
+  lastVendorReceiptNumber   Int                        @default(0)
+  receiptPrefix             String?                    @default("RCPT-")
+  vendorReceiptPrefix       String?                    @default("VPA-")
+  deliveryNotePrefix        String?                    @default("DN-")
+  lastDeliveryNoteNumber    Int                        @default(0)
+  lastTicketNumber          Int                        @default(0)
+  ticketPrefix              String?                    @default("TKT-")
+  lastProformaNumber        Int                        @default(0)
+  proformaPrefix            String?                    @default("PI-")
+  lastGatePassNumber        Int                        @default(0)
+  gatePassPrefix            String?                    @default("GP-")
+  lastLoadingAdviceNumber   Int                        @default(0)
+  loadingAdvicePrefix       String?                    @default("LA-")
+  lastUnloadingAdviceNumber Int                        @default(0)
+  unloadingAdvicePrefix     String                     @default("UA-")
+  lastDispatchOrderNumber   Int                        @default(0)
+  dispatchOrderPrefix       String?                    @default("DO-")
+  lastPurchaseQuotationNumber Int                      @default(0)
+  purchaseQuotationPrefix   String?                    @default("PQ-")
+  approvalRules             ApprovalRule[]
+  emailTemplates            EmailTemplate[]
+  reminderPlan              ReminderPlan[]
+  accounts                  Account[]
+  aiAnomalies               AIAnomaly[]
+  aiIntents                 AIIntent[]
+  attendances               Attendance[]
+  bankAccounts              BankAccount[]
+  bankRules                 BankRule[]
+  budgets                   Budget[]
+  carriers                  Carrier[]
+  chatbotConfig             ChatbotConfig?
+  creator                   User                       @relation("CompanyCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  bankingSettings           CompanyBankingSettings?
+  users                     CompanyUser[]
+  conversations             Conversation[]
+  creditNotes               CreditNote[]
+  customerInsights          CustomerInsight[]
+  costCenters               CostCenter[]
+  customers                 Customer[]
+  dailyWorkDigests          DailyWorkDigest[]
+  deliverySlots             DeliverySlot[]
+  drivers                   Driver[]
+  employeeSessions          EmployeeSession[]
+  employees                 Employee[]
+  estimates                 Estimate[]
+  expenseCategories         ExpenseCategory[]
+  expenses                  Expense[]
+  fixedAssets               FixedAsset[]
+  forecasts                 Forecast[]
+  gstReports                GSTReport[]
+  invoices                  Invoice[]
+  ipWhitelist               IPWhitelist[]
+  items                     Item[]
+  journalEntries            JournalEntry[]
+  knowledgeBase             KnowledgeBase[]
+  leaveRequests             LeaveRequest[]
+  tdsChallans               TDSChallan[]
+  manifests                 Manifest[]
+  notificationPreferences   NotificationPreference[]
+  notifications             Notification[]
+  paymentAutomationConfig   PaymentAutomationConfig?
+  payments                  Payment[]
+  productCategories         ProductCategory[]
+  productUnits              ProductUnit[]
+  projects                  Project[]
+  purchaseOrders            PurchaseOrder[]
+  reconciliationPatterns    ReconciliationPattern[]
+  recurringInvoices         RecurringInvoice[]
+  reminderConfig            ReminderAutomationConfig?
+  reportSnapshots           ReportSnapshot[]
+  reportingPreference       ReportingPreference?
+  returnRequests            ReturnRequest[]
+  roles                     Role[]
+  salesOrders               SalesOrder[]
+  shipments                 Shipment[]
+  subscription              Subscription?
+  teams                     Team[]
+  timeEntries               TimeEntry[]
+  timesheets                Timesheet[]
+  transactions              Transaction[]
+  activeUsers               User[]                     @relation("ActiveCompany")
+  vendorCategories          VendorCategory[]
+  vendorCredits             VendorCredit[]
+  vendorPaymentRestrictions VendorPaymentRestriction[]
+  vendorPayments            VendorPayment[]
+  vendorPortalAccess        VendorPortalAccess[]
+  vendors                   Vendor[]
+  verificationCodes         VerificationCode[]
+  warehouses                Warehouse[]
+  whatsappSession           WhatsAppSession?
+  importBatches             ImportBatch[]
+  gatePasses                GatePass[]
+  loadingAdvices            LoadingAdvice[]
+  dispatchOrders            DispatchOrder[]
+  qualityVerifications      QualityVerification[]
+  qualityTests              QualityTest[]
+  Broker                    Broker[]
+  purchaseQuotations        PurchaseQuotation[]
+
+  @@index([createdById])
+  @@index([name, createdById])
+  @@map("companies")
+}
+
+model CompanyUser {
+  id        String   @id @default(cuid())
+  userId    String
+  companyId String
+  createdAt DateTime @default(now())
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, companyId])
+  @@index([userId])
+  @@index([companyId])
+  @@map("company_users")
+}
+
+model Employee {
+  id              String            @id @default(cuid())
+  employeeId      String
+  name            String
+  email           String
+  password        String
+  companyId       String
+  roleId          String?
+  profileImageUrl String?
+  createdAt       DateTime          @default(now())
+  activeTeamId    String?
+  phone           String?
+  whatsappEnabled Boolean           @default(true)
+  attendances     Attendance[]
+  sessions        EmployeeSession[]
+  activeTeam      Team?             @relation("EmployeeActiveTeam", fields: [activeTeamId], references: [id])
+  company         Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  role            Role?             @relation(fields: [roleId], references: [id])
+  leaveRequests   LeaveRequest[]
+  notifications   Notification[]
+  teamMembers     TeamMember[]
+
+  @@unique([employeeId, companyId])
+  @@unique([email, companyId])
+  @@index([companyId])
+  @@index([email, companyId])
+  @@index([roleId])
+  @@map("employees")
+}
+
+model EmployeeSession {
+  id         String    @id @default(cuid())
+  employeeId String
+  companyId  String
+  token      String    @unique
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime?
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+  @@index([companyId])
+  @@map("employee_sessions")
+}
+
+model TeamMember {
+  id         String       @id @default(cuid())
+  teamId     String
+  createdAt  DateTime     @default(now())
+  employeeId String
+  role       EmployeeRole @default(member)
+  employee   Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  team       Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, employeeId])
+  @@index([employeeId])
+  @@index([teamId])
+  @@map("team_members")
+}
+
+model Team {
+  id              String           @id @default(cuid())
+  companyId       String
+  name            String
+  description     String?
+  createdById     String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  activeEmployees Employee[]       @relation("EmployeeActiveTeam")
+  members         TeamMember[]
+  permissions     TeamPermission[]
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  creator         User             @relation("TeamCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([createdById])
+  @@map("teams")
+}
+
+model TeamPermission {
+  id          String   @id @default(cuid())
+  teamId      String
+  resource    String
+  action      String
+  description String?
+  createdAt   DateTime @default(now())
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, resource, action])
+  @@index([teamId])
+  @@map("team_permissions")
+}
+
+model Invoice {
+  id                 String        @id @default(cuid())
+  companyId          String
+  customerId         String
+  invoiceNumber      String
+  issueDate          DateTime      @default(now())
+  dueDate            DateTime?
+  subTotal           Float
+  cgst               Float         @default(0)
+  sgst               Float         @default(0)
+  igst               Float         @default(0)
+  totalGST           Float         @default(0)
+  totalAmount        Float
+  tcsAmount          Float         @default(0)
+  tcsSection         String?
+  tcsRate            Float?        @default(0)
+  placeOfSupply      String?
+  currency           String        @default("INR")
+  exchangeRate       Float         @default(1.0)
+  baseAmount         Float?
+  notes              String?
+  verificationHash   String?
+  pdfUrl             String?
+  pdfStatus          String?       @default("pending")
+  pdfGeneratedAt     DateTime?
+  pdfError           String?
+  status             InvoiceStatus @default(Unpaid)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  sentAt             DateTime?
+  nextReminderAt     DateTime?
+  reminderCalled     Boolean       @default(false)
+  reminderCalledAt   DateTime?
+  reminderPlanId     String?
+  remindersCount     Int           @default(0)
+  paymentLink        String?
+  paymentLinkExpiry  DateTime?
+  paidAmount         Float         @default(0)
+  paidAt             DateTime?
+  recurringInvoiceId String?
+  brokerId           String?
+  broker             Broker?       @relation(fields: [brokerId], references: [id])
+  projectId          String?
+  milestoneId        String?
+  depositApplied     Float         @default(0)
+  lastEscalatedAt    DateTime?
+  metadata           Json?
+  insuranceAmount    Float         @default(0)
+  freightAmount      Float         @default(0)
+
+  // ===== Transport Details (Industry Standard) =====
+  vehicleNumber    String?
+  driverName       String?
+  driverLicense    String?
+  driverMobile     String?
+  truckOwner       String?
+  engineNumber     String?
+  chassisNumber    String?
+  transporterName  String?
+  transporterPhone String?
+  biltyNumber      String? // LR/Bilty/Consignment number
+  saleOrderNumber  String? // Linked sale order reference
+  reverseCharge    Boolean @default(false)
+  salesPersonName  String?
+  brokerName       String?
+  cd               Float?    @default(0)
+  variety          String?
+
+  // ===== Shipping Address (Separate from Billing) =====
+  shippingName    String?
+  shippingAddress String?
+  shippingCity    String?
+  shippingState   String?
+  shippingPincode String?
+  shippingGstin   String?
+  shippingPhone   String?
+
+  // Relations
+  reminderLogs      ReminderLog[]
+  creditNotes       CreditNote[]
+  items             InvoiceItem[]
+  reminderSchedules InvoiceReminderSchedule[]
+  company           Company                   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer          Customer                  @relation(fields: [customerId], references: [id])
+  milestone         ProjectMilestone?         @relation(fields: [milestoneId], references: [id])
+  project           Project?                  @relation(fields: [projectId], references: [id])
+  recurringInvoice  RecurringInvoice?         @relation("RecurringSource", fields: [recurringInvoiceId], references: [id])
+  reminderPlan      ReminderPlan?             @relation(fields: [reminderPlanId], references: [id])
+  journalEntries    JournalEntry[]
+  payments          Payment[]
+  returnRequests    ReturnRequest[]           @relation("ReturnRequestInvoice")
+  shipments         Shipment[]
+  transactions      Transaction[]
+  loadingAdvices    LoadingAdvice[]
+  dispatchOrder     DispatchOrder?            @relation(fields: [dispatchOrderId], references: [id])
+  dispatchOrderId   String?
+
+  @@unique([companyId, invoiceNumber])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([invoiceNumber])
+  @@index([status])
+  @@index([nextReminderAt])
+  @@index([projectId])
+  @@index([milestoneId])
+  @@index([brokerId])
+  @@map("invoices")
+}
+
+model RecurringInvoice {
+  id                String                 @id @default(cuid())
+  companyId         String
+  customerId        String
+  profileName       String
+  frequency         RecurringFrequency     @default(Monthly)
+  intervalCount     Int                    @default(1)
+  startDate         DateTime
+  endDate           DateTime?
+  nextGenerateAt    DateTime
+  lastGeneratedAt   DateTime?
+  subTotal          Float
+  cgst              Float                  @default(0)
+  sgst              Float                  @default(0)
+  igst              Float                  @default(0)
+  totalGST          Float                  @default(0)
+  totalAmount       Float
+  tcsAmount         Float                  @default(0)
+  tcsSection        String?
+  tcsRate           Float?                 @default(0)
+  notes             String?
+  paymentTermsDays  Int                    @default(30)
+  status            RecurringStatus        @default(Active)
+  generatedCount    Int                    @default(0)
+  maxOccurrences    Int?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  // ===== Transport Details =====
+  vehicleNumber     String?
+  driverName        String?
+  driverLicense     String?
+  driverMobile      String?
+  truckOwner        String?
+  engineNumber      String?
+  chassisNumber     String?
+  transporterName   String?
+  transporterPhone  String?
+  biltyNumber       String?
+  saleOrderNumber   String?
+  reverseCharge     Boolean                @default(false)
+  salesPersonName   String?
+  // ===== Shipping Address =====
+  shippingName      String?
+  shippingAddress   String?
+  shippingCity      String?
+  shippingState     String?
+  shippingPincode   String?
+  shippingGstin     String?
+  shippingPhone     String?
+  generatedInvoices Invoice[]              @relation("RecurringSource")
+  items             RecurringInvoiceItem[]
+  company           Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer          Customer               @relation(fields: [customerId], references: [id])
+
+  @@index([companyId])
+  @@index([customerId])
+  @@index([nextGenerateAt])
+  @@index([status])
+  @@map("recurring_invoices")
+}
+
+model RecurringInvoiceItem {
+  id                 String           @id @default(cuid())
+  recurringInvoiceId String
+  itemId             String?
+  title              String
+  description        String
+  quantity           Float
+  rate               Float
+  gstRate            Float            @default(18)
+  total              Float
+  // ===== Enhanced Fields (GST Compliance) =====
+  hsnCode            String?
+  unit               String?
+  packagingQty       Float?
+  packagingUnit      String?
+  discount           Float?           @default(0)
+  createdAt          DateTime         @default(now())
+  item               Item?            @relation(fields: [itemId], references: [id])
+  recurringInvoice   RecurringInvoice @relation(fields: [recurringInvoiceId], references: [id], onDelete: Cascade)
+
+  @@index([recurringInvoiceId])
+  @@map("recurring_invoice_items")
+}
+
+model ReminderPlan {
+  id            String            @id @default(cuid())
+  companyId     String
+  name          String
+  description   String?
+  maxReminders  Int               @default(1)
+  frequency     ReminderFrequency @default(Once)
+  reminderHours Int[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  company       Company           @relation(fields: [companyId], references: [id])
+  rules         ReminderRule[]
+  invoices      Invoice[]
+}
+
+model ReminderRule {
+  id        String                    @id @default(cuid())
+  planId    String
+  order     Int
+  message   String?
+  timeOfDay Int?
+  createdAt DateTime                  @default(now())
+  updatedAt DateTime                  @updatedAt
+  channel   ReminderChannel
+  logs      ReminderLog[]
+  plan      ReminderPlan              @relation(fields: [planId], references: [id])
+  schedules InvoiceReminderSchedule[]
+}
+
+model ReminderLog {
+  id          String                   @id @default(cuid())
+  invoiceId   String
+  ruleId      String?
+  response    Json?
+  attemptedAt DateTime                 @default(now())
+  scheduleId  String?
+  channel     ReminderChannel
+  status      ReminderStatus
+  invoice     Invoice                  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  rule        ReminderRule?            @relation(fields: [ruleId], references: [id])
+  schedule    InvoiceReminderSchedule? @relation(fields: [scheduleId], references: [id])
+}
+
+model InvoiceReminderSchedule {
+  id                String                 @id @default(cuid())
+  invoiceId         String
+  companyId         String
+  scheduledAt       DateTime
+  isRecurring       Boolean                @default(false)
+  recurrencePattern String?
+  nextScheduledAt   DateTime?
+  recurrenceCount   Int                    @default(0)
+  status            ReminderScheduleStatus @default(Pending)
+  executedAt        DateTime?
+  errorMessage      String?
+  ruleId            String?
+  scheduleConfig    Json?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  channel           ReminderChannel
+  maxRetries        Int                    @default(3)
+  retryCount        Int                    @default(0)
+  logs              ReminderLog[]
+  invoice           Invoice                @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  rule              ReminderRule?          @relation(fields: [ruleId], references: [id])
+
+  @@index([invoiceId])
+  @@index([companyId])
+  @@index([scheduledAt])
+  @@index([status])
+  @@index([isRecurring])
+  @@index([nextScheduledAt])
+  @@map("invoice_reminder_schedules")
+}
+
+model InvoiceItem {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  itemId      String?
+  title       String
+  description String
+  quantity    Float
+  rate        Float
+  gstRate     Float    @default(18)
+  total       Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // ===== Enhanced Fields (Industry Standard) =====
+  hsnCode       String? // HSN/SAC Code (direct field)
+  unit          String? // Unit of measurement (Nos, Kg, Qt, Pcs, etc.)
+  packagingQty  Float? // Packaging quantity
+  packagingUnit String? // Packaging unit (Bags, Boxes, Cartons, etc.)
+  transportInfo String? // Transport details for this item
+  discount      Float   @default(0) // Discount percentage
+  variety       String?
+  location      String?
+  weight        Float?
+
+  // Relations
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  item    Item?   @relation(fields: [itemId], references: [id])
+
+  @@index([invoiceId])
+  @@index([itemId])
+  @@map("invoice_items")
+}
+
+model Customer {
+  id                  String                     @id @default(cuid())
+  name                String
+  email               String?
+  phone               String?
+  address             String?
+  city                String?
+  state               String?
+  pincode             String?
+  country             String                     @default("India")
+  preferredLanguage   String                     @default("en-IN")
+  gstin               String?
+  pan                 String?
+  gstRegistrationType GSTRegistrationType?       @default(Unregistered)
+  tradeName           String?
+  profileImageUrl     String?
+  tcsApplicable       Boolean                    @default(false)
+  tcsSection          String?
+  tcsRate             Float?                     @default(0)
+  createdById         String
+  companyId           String
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime                   @updatedAt
+  whatsappEnabled     Boolean                    @default(true)
+  conversations       Conversation[]
+  creditNotes         CreditNote[]
+  contracts           CustomerContract[]
+  insight             CustomerInsight?
+  notifications       CustomerNotification[]
+  portalAccess        CustomerPortalAccess[]
+  tickets             CustomerTicket[]
+  uploadedDocuments   CustomerUploadedDocument[]
+  company             Company                    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  creator             User                       @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  estimates           Estimate[]
+  invoices            Invoice[]
+  payments            Payment[]
+  projects            Project[]
+  recurringInvoices   RecurringInvoice[]
+  returnRequests      ReturnRequest[]
+  salesOrders         SalesOrder[]
+  shipments           Shipment[]
+  timeEntries         TimeEntry[]
+
+  @@index([createdById])
+  @@index([companyId])
+  @@index([email])
+  @@index([phone])
+  @@index([gstin])
+  @@map("customers")
+}
+
+model CustomerPortalAccess {
+  id                  String                  @id @default(cuid())
+  customerId          String
+  companyId           String
+  email               String
+  passwordHash        String
+  isActive            Boolean                 @default(true)
+  lastLoginAt         DateTime?
+  loginCount          Int                     @default(0)
+  resetToken          String?
+  resetTokenExp       DateTime?
+  language            String                  @default("en")
+  timezone            String                  @default("Asia/Kolkata")
+  allowOnlinePayments Boolean                 @default(false)
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+  customer            Customer                @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  sessions            CustomerPortalSession[]
+
+  @@unique([email, companyId])
+  @@index([customerId])
+  @@index([companyId])
+  @@map("customer_portal_access")
+}
+
+model CustomerPortalSession {
+  id             String               @id @default(cuid())
+  portalAccessId String
+  token          String               @unique
+  userAgent      String?
+  ipAddress      String?
+  createdAt      DateTime             @default(now())
+  expiresAt      DateTime
+  portalAccess   CustomerPortalAccess @relation(fields: [portalAccessId], references: [id], onDelete: Cascade)
+
+  @@index([portalAccessId])
+  @@index([token])
+  @@map("customer_portal_sessions")
+}
+
+model CustomerNotification {
+  id          String                   @id @default(cuid())
+  customerId  String
+  companyId   String
+  type        CustomerNotificationType
+  title       String
+  message     String
+  isRead      Boolean                  @default(false)
+  relatedType String?
+  relatedId   String?
+  createdAt   DateTime                 @default(now())
+  customer    Customer                 @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([companyId])
+  @@index([isRead])
+  @@map("customer_notifications")
+}
+
+model CustomerUploadedDocument {
+  id           String               @id @default(cuid())
+  customerId   String
+  companyId    String
+  fileName     String
+  fileType     String
+  fileSize     Int
+  filePath     String
+  documentType CustomerDocumentType @default(Other)
+  status       DocumentUploadStatus @default(Pending)
+  notes        String?
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  reviewNotes  String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  customer     Customer             @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([companyId])
+  @@index([status])
+  @@map("customer_uploaded_documents")
+}
+
+model CustomerContract {
+  id               String         @id @default(cuid())
+  customerId       String?
+  vendorId         String?
+  companyId        String
+  contractNumber   String
+  title            String
+  description      String?
+  startDate        DateTime
+  endDate          DateTime
+  value            Float?
+  currency         String         @default("INR")
+  contractType     ContractType   @default(ServiceAgreement)
+  status           ContractStatus @default(Draft)
+  documentUrl      String?
+  s3Key            String?
+  fileHash         String?
+  acknowledgedAt   DateTime?
+  acknowledgedBy   String?
+  acknowledgeIp    String?
+  digitalSignature String?
+  autoRenew        Boolean        @default(false)
+  renewalNotice    Int?
+  internalNotes    String?
+  createdBy        String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  customer         Customer?      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  vendor           Vendor?        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, contractNumber])
+  @@index([customerId])
+  @@index([vendorId])
+  @@index([companyId])
+  @@index([status])
+  @@index([endDate])
+  @@map("customer_contracts")
+}
+
+model CustomerTicket {
+  id           String                @id @default(cuid())
+  customerId   String
+  companyId    String
+  ticketNumber String
+  subject      String
+  description  String
+  category     String                @default("General")
+  status       TicketStatus          @default(Open)
+  priority     TicketPriority        @default(Medium)
+  relatedType  String?
+  relatedId    String?
+  closedAt     DateTime?
+  closedById   String?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  replies      CustomerTicketReply[]
+  customer     Customer              @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, ticketNumber])
+  @@index([customerId])
+  @@index([companyId])
+  @@index([status])
+  @@index([ticketNumber])
+  @@map("customer_tickets")
+}
+
+model CustomerTicketReply {
+  id        String         @id @default(cuid())
+  ticketId  String
+  message   String
+  isStaff   Boolean        @default(false)
+  createdBy String?
+  createdAt DateTime       @default(now())
+  ticket    CustomerTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+  @@map("customer_ticket_replies")
+}
+
+model Item {
+  id                    String                 @id @default(cuid())
+  companyId             String
+  createdById           String
+  title                 String
+  description           String?
+  sku                   String?
+  hsnCode               String?
+  categoryId            String?
+  unit                  String                 @default("pcs")
+  rate                  Float                  @default(0)
+  quantity              Float                  @default(0)
+  gstRate               Float                  @default(18)
+  reorderPoint          Float?
+  lowStockAlert         Boolean                @default(false)
+  warehouseId           String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  valuationMethod       ValuationMethod        @default(FIFO)
+  unitId                String?
+  preferredVendorId     String?
+  reorderQuantity       Float?
+  batchInventory        BatchInventory[]
+  estimateItems         EstimateItem[]
+  invoiceItems          InvoiceItem[]
+  category              ProductCategory?       @relation(fields: [categoryId], references: [id])
+  company               Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  creator               User                   @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  preferredVendor       Vendor?                @relation("PreferredVendor", fields: [preferredVendorId], references: [id])
+  unitRel               ProductUnit?           @relation(fields: [unitId], references: [id])
+  warehouse             Warehouse?             @relation(fields: [warehouseId], references: [id])
+  recurringInvoiceItems RecurringInvoiceItem[]
+  salesOrderItems       SalesOrderItem[]
+  serialNumbers         SerialNumber[]
+  shipmentItems         ShipmentItem[]
+  stockMovements        StockMovement[]
+  loadingItems          LoadingItem[]
+  purchaseQuotationItems PurchaseQuotationItem[]
+
+  @@unique([companyId, sku])
+  @@index([createdById])
+  @@index([companyId])
+  @@index([categoryId])
+  @@index([warehouseId])
+  @@index([lowStockAlert])
+  @@index([unitId])
+  @@index([preferredVendorId])
+  @@map("items")
+}
+
+model ProductUnit {
+  id               String        @id @default(cuid())
+  companyId        String?
+  name             String
+  abbreviation     String?
+  isSystem         Boolean       @default(false)
+  isActive         Boolean       @default(true)
+  description      String?
+  baseUnitId       String?
+  conversionFactor Float?        @default(1)
+  createdById      String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  items            Item[]
+  baseUnit         ProductUnit?  @relation("UnitConversion", fields: [baseUnitId], references: [id])
+  derivedUnits     ProductUnit[] @relation("UnitConversion")
+  company          Company?      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  creator          User?         @relation(fields: [createdById], references: [id])
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([isSystem])
+  @@map("product_units")
+}
+
+model ReminderAutomationConfig {
+  id                        String           @id @default(cuid())
+  companyId                 String           @unique
+  autoEscalate              Boolean          @default(true)
+  maxRetries                Int              @default(3)
+  retryDelayMinutes         Int              @default(60)
+  fallbackChannel           ReminderChannel?
+  aiToneEnabled             Boolean          @default(true)
+  aiTimingEnabled           Boolean          @default(true)
+  notifyManagerOnFailure    Boolean          @default(true)
+  managerEmail              String?
+  createdAt                 DateTime         @default(now())
+  updatedAt                 DateTime         @updatedAt
+  anomalyThreshold          String           @default("MEDIUM")
+  approvalReminderFrequency String           @default("daily")
+  dailyDigestEnabled        Boolean          @default(true)
+  dailyDigestTime           String           @default("09:00")
+  proactiveAnomalyEnabled   Boolean          @default(true)
+  proactiveApprovalEnabled  Boolean          @default(true)
+  professionalEndHour       Int              @default(20)
+  professionalStartHour     Int              @default(9)
+  company                   Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("reminder_automation_configs")
+}
+
+model Warehouse {
+  id             String           @id @default(cuid())
+  companyId      String
+  name           String
+  code           String?
+  address        String?
+  city           String?
+  state          String?
+  pincode        String?
+  isActive       Boolean          @default(true)
+  isPrimary      Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  batchInventory BatchInventory[]
+  items          Item[]
+  serialNumbers  SerialNumber[]
+  stockMovements StockMovement[]
+  Company        Company          @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, name])
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("warehouses")
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  companyId     String
+  itemId        String
+  batchId       String?
+  warehouseId   String?
+  type          StockMovementType
+  quantity      Float
+  previousQty   Float
+  newQty        Float
+  referenceType String?
+  referenceId   String?
+  notes         String?
+  unitCost      Float?
+  createdById   String?
+  createdAt     DateTime          @default(now())
+  item          Item              @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  batch         BatchInventory?   @relation(fields: [batchId], references: [id])
+  warehouse     Warehouse?        @relation(fields: [warehouseId], references: [id])
+
+  @@index([companyId])
+  @@index([itemId])
+  @@index([warehouseId])
+  @@index([type])
+  @@index([createdAt])
+  @@map("stock_movements")
+}
+
+model Project {
+  id               String             @id @default(cuid())
+  companyId        String
+  customerId       String
+  name             String
+  description      String?
+  code             String?
+  totalBudget      Float              @default(0)
+  totalBilled      Float              @default(0)
+  totalPaid        Float              @default(0)
+  startDate        DateTime?
+  endDate          DateTime?
+  status           ProjectStatus      @default(Active)
+  createdById      String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  bankTransactions BankTransaction[]
+  invoices         Invoice[]
+  journalEntries   JournalEntry[]
+  milestones       ProjectMilestone[]
+  Company          Company            @relation(fields: [companyId], references: [id])
+  customer         Customer           @relation(fields: [customerId], references: [id])
+  timeEntries      TimeEntry[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([status])
+  @@map("projects")
+}
+
+model ProjectMilestone {
+  id             String          @id @default(cuid())
+  projectId      String
+  name           String
+  description    String?
+  percentage     Float           @default(0)
+  amount         Float           @default(0)
+  status         MilestoneStatus @default(Pending)
+  completedAt    DateTime?
+  invoicedAmount Float           @default(0)
+  isInvoiced     Boolean         @default(false)
+  sortOrder      Int             @default(0)
+  dueDate        DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  invoices       Invoice[]
+  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([status])
+  @@map("project_milestones")
+}
+
+model FixedAsset {
+  id                      String              @id @default(cuid())
+  companyId               String
+  name                    String
+  code                    String?
+  description             String?
+  category                String?
+  location                String?
+  serialNumber            String?
+  purchaseDate            DateTime
+  purchasePrice           Float
+  vendorName              String?
+  invoiceNumber           String?
+  depreciationMethod      DepreciationMethod  @default(StraightLine)
+  usefulLifeYears         Int                 @default(5)
+  usefulLifeMonths        Int?
+  salvageValue            Float               @default(0)
+  depreciationRate        Float?
+  accumulatedDepreciation Float               @default(0)
+  bookValue               Float
+  lastDepreciationDate    DateTime?
+  status                  AssetStatus         @default(Active)
+  disposedAt              DateTime?
+  disposalPrice           Float?
+  disposalReason          String?
+  gainLossOnDisposal      Float?
+  assetAccountId          String?
+  depreciationAccountId   String?
+  accumulatedDepAccountId String?
+  createdById             String?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  depreciationEntries     AssetDepreciation[]
+  Company                 Company             @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@index([status])
+  @@index([category])
+  @@map("fixed_assets")
+}
+
+model AssetDepreciation {
+  id                 String     @id @default(cuid())
+  assetId            String
+  year               Int
+  month              Int
+  periodStart        DateTime
+  periodEnd          DateTime
+  depreciationAmount Float
+  previousBookValue  Float
+  newBookValue       Float
+  journalEntryId     String?
+  createdAt          DateTime   @default(now())
+  asset              FixedAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, year, month])
+  @@index([assetId])
+  @@map("asset_depreciation")
+}
+
+model CustomReport {
+  id          String           @id @default(cuid())
+  companyId   String
+  createdById String?
+  name        String
+  description String?
+  reportType  String
+  columns     Json?
+  filters     Json?
+  groupBy     Json?
+  sortBy      Json?
+  chartConfig Json?
+  isPublic    Boolean          @default(false)
+  sharedWith  Json?
+  lastRunAt   DateTime?
+  runCount    Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  schedules   ReportSchedule[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([reportType])
+  @@map("custom_reports")
+}
+
+model ReportSchedule {
+  id           String       @id @default(cuid())
+  reportId     String
+  companyId    String
+  frequency    String
+  dayOfWeek    Int?
+  dayOfMonth   Int?
+  time         String?
+  deliveryType String       @default("email")
+  recipients   Json?
+  format       String       @default("pdf")
+  isActive     Boolean      @default(true)
+  lastSentAt   DateTime?
+  nextRunAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  report       CustomReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([reportId])
+  @@index([nextRunAt])
+  @@map("report_schedules")
+}
+
+model Workflow {
+  id                String              @id @default(cuid())
+  companyId         String
+  createdById       String?
+  name              String
+  description       String?
+  triggerType       String
+  triggerEvent      String
+  triggerConditions Json?
+  actions           Json
+  isActive          Boolean             @default(true)
+  priority          Int                 @default(0)
+  executionCount    Int                 @default(0)
+  lastTriggeredAt   DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  executions        WorkflowExecution[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([triggerType])
+  @@index([isActive])
+  @@map("workflows")
+}
+
+model WorkflowExecution {
+  id              String    @id @default(cuid())
+  workflowId      String
+  companyId       String
+  triggerType     String
+  triggerEntityId String?
+  startedAt       DateTime  @default(now())
+  completedAt     DateTime?
+  status          String    @default("running")
+  actionsExecuted Json?
+  error           String?
+  workflow        Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId])
+  @@index([companyId])
+  @@index([status])
+  @@map("workflow_executions")
+}
+
+model Account {
+  id              String         @id @default(cuid())
+  code            String?
+  name            String
+  type            String?
+  category        String?
+  balance         Decimal        @default(0)
+  currency        String         @default("INR")
+  foreignBalance  Decimal        @default(0)
+  isSystem        Boolean        @default(false)
+  isActive        Boolean        @default(true)
+  parentAccountId String?
+  createdById     String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  companyId       String
+  company         Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  parentAccount   Account?       @relation("AccountHierarchy", fields: [parentAccountId], references: [id])
+  childAccounts   Account[]      @relation("AccountHierarchy")
+  creator         User?          @relation(fields: [createdById], references: [id])
+  creditEntries   JournalEntry[] @relation("CreditAccount")
+  debitEntries    JournalEntry[] @relation("DebitAccount")
+  metadata        Json?          @default("{}")
+
+  @@unique([name, companyId])
+  @@unique([code, companyId])
+  @@index([createdById])
+  @@index([companyId])
+  @@index([parentAccountId])
+  @@map("accounts")
+}
+
+model JournalEntry {
+  id              String      @id @default(cuid())
+  date            DateTime    @default(now())
+  description     String
+  reference       String?
+  debitAccountId  String?
+  creditAccountId String?
+  amount          Decimal
+  currency        String      @default("INR")
+  exchangeRate    Decimal     @default(1.0)
+  foreignAmount   Decimal     @default(0)
+  entryType       String      @default("general")
+  metadata        Json?
+  linkedInvoiceId String?
+  createdById     String
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  companyId       String
+  projectId       String?
+  costCenterId    String?
+  company         Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  creator         User        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  creditAccount   Account?    @relation("CreditAccount", fields: [creditAccountId], references: [id])
+  debitAccount    Account?    @relation("DebitAccount", fields: [debitAccountId], references: [id])
+  linkedInvoice   Invoice?    @relation(fields: [linkedInvoiceId], references: [id])
+  project         Project?    @relation(fields: [projectId], references: [id])
+  costCenter      CostCenter? @relation(fields: [costCenterId], references: [id])
+
+  @@index([createdById])
+  @@index([companyId])
+  @@index([projectId])
+  @@index([debitAccountId])
+  @@index([creditAccountId])
+  @@index([date])
+  @@index([costCenterId])
+  @@map("journal_entries")
+}
+
+model Transaction {
+  id               String          @id @default(cuid())
+  companyId        String
+  externalId       String?
+  date             DateTime?
+  description      String?
+  amount           Float
+  type             TransactionType
+  category         String?
+  gstApplicable    Boolean         @default(false)
+  gstAmount        Float           @default(0)
+  tdsAmount        Float           @default(0)
+  source           String?
+  matchedInvoiceId String?
+  raw              Json?
+  metadata         Json?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  balance          Float?
+  userId           String?
+  company          Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  matchedInvoice   Invoice?        @relation(fields: [matchedInvoiceId], references: [id])
+
+  @@unique([companyId, externalId])
+  @@index([companyId])
+  @@index([type])
+  @@index([date])
+  @@index([category])
+  @@index([externalId])
+  @@map("transactions")
+}
+
+model Forecast {
+  id                String   @id @default(cuid())
+  companyId         String
+  month             String
+  predictedIncome   Float    @default(0)
+  predictedExpenses Float    @default(0)
+  roi               Float    @default(0)
+  createdAt         DateTime @default(now())
+  businessInsights  String?
+  confidence        Float    @default(0)
+  metadata          Json?
+  company           Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, month])
+  @@index([companyId])
+  @@index([month])
+  @@map("forecasts")
+}
+
+model ChatMemory {
+  id        String   @id @default(cuid())
+  companyId String
+  userId    String?
+  question  String
+  answer    String
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([companyId])
+  @@index([userId])
+  @@map("chat_memory")
+}
+
+model ChatbotConfig {
+  id                      String   @id @default(cuid())
+  companyId               String   @unique
+  aiModel                 String   @default("gemini-1.5-flash-latest")
+  aiTemperature           Float    @default(0.3)
+  aiMaxTokens             Int      @default(4096)
+  confidenceThreshold     Float    @default(0.7)
+  currency                String   @default("INR")
+  locale                  String   @default("en-IN")
+  timezone                String   @default("Asia/Kolkata")
+  supportedLanguages      String[] @default(["en"])
+  defaultLanguage         String   @default("en")
+  autoDetectLanguage      Boolean  @default(true)
+  maxRequestsPerUser      Int      @default(100)
+  maxRequestsPerCompany   Int      @default(500)
+  maxQuestionLength       Int      @default(1000)
+  contextWindowSize       Int      @default(5)
+  maxHistoryLength        Int      @default(10)
+  sessionTimeout          Int      @default(30)
+  cacheTTL                Int      @default(300)
+  enableStreaming         Boolean  @default(true)
+  enableFunctionCalling   Boolean  @default(true)
+  enableMultiModal        Boolean  @default(false)
+  enableScheduledQueries  Boolean  @default(false)
+  enableAuditLogging      Boolean  @default(true)
+  enableSmartSuggestions  Boolean  @default(true)
+  systemPrompt            String?
+  welcomeMessage          String?
+  fallbackMessage         String?
+  customIntents           Json?
+  customFunctions         Json?
+  chatbotName             String   @default("Accula AI")
+  chatbotAvatar           String?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  enableWhatsAppAutoReply Boolean  @default(true)
+  company                 Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("chatbot_configs")
+}
+
+model CostCenter {
+  id                 String              @id @default(cuid())
+  companyId          String
+  name               String
+  code               String?
+  description        String?
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  company            Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  expenses           Expense[]
+  journalEntries     JournalEntry[]
+  vendorTransactions VendorTransaction[]
+
+  @@unique([companyId, name])
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("cost_centers")
+}
+
+model ScheduledChatbotQuery {
+  id              String    @id @default(cuid())
+  companyId       String
+  userId          String
+  query           String
+  description     String?
+  cronPattern     String
+  timezone        String    @default("Asia/Kolkata")
+  nextRunAt       DateTime
+  lastRunAt       DateTime?
+  deliveryChannel String    @default("email")
+  deliveryConfig  Json?
+  isActive        Boolean   @default(true)
+  runCount        Int       @default(0)
+  lastResult      Json?
+  lastError       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([companyId])
+  @@index([userId])
+  @@index([nextRunAt, isActive])
+  @@map("scheduled_chatbot_queries")
+}
+
+model ChatbotAuditLog {
+  id              String   @id @default(cuid())
+  companyId       String
+  userId          String?
+  query           String
+  queryHash       String?
+  response        String
+  responseTime    Int
+  intent          String?
+  confidence      Float?
+  entities        Json?
+  dataAccessed    String[]
+  functionsCalled Json?
+  sessionId       String?
+  ipAddress       String?
+  userAgent       String?
+  success         Boolean  @default(true)
+  errorCode       String?
+  errorMessage    String?
+  createdAt       DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([userId, createdAt])
+  @@index([intent])
+  @@index([success])
+  @@map("chatbot_audit_logs")
+}
+
+model ChatbotFunction {
+  id                   String    @id @default(cuid())
+  companyId            String?
+  name                 String
+  description          String
+  category             String    @default("general")
+  parameters           Json
+  handler              String
+  requiresConfirmation Boolean   @default(false)
+  requiredPermissions  String[]
+  allowedRoles         String[]
+  isActive             Boolean   @default(true)
+  isSystem             Boolean   @default(false)
+  usageCount           Int       @default(0)
+  lastUsedAt           DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([category])
+  @@index([isActive])
+  @@map("chatbot_functions")
+}
+
+model Conversation {
+  id         String    @id @default(cuid())
+  userId     String?
+  messages   Json      @default("[]")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  companyId  String
+  customerId String?
+  metadata   Json?
+  vendorId   String?
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  user       User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendor     Vendor?   @relation(fields: [vendorId], references: [id])
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([vendorId])
+  @@map("conversations")
+}
+
+model ReportHistory {
+  id         String   @id @default(cuid())
+  companyId  String
+  reportType String
+  fileUrl    String?
+  sentTo     String
+  createdAt  DateTime @default(now())
+  metadata   Json?
+  period     String?
+
+  @@map("report_history")
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  name        String
+  level       Int
+  description String?
+  companyId   String
+  isSystem    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  employees   Employee[]
+  permissions RolePermission[]
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([level])
+  @@map("roles")
+}
+
+model RolePermission {
+  id         String   @id @default(cuid())
+  roleId     String
+  resource   String
+  action     String
+  scope      String   @default("company")
+  conditions Json?
+  createdAt  DateTime @default(now())
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, resource, action])
+  @@index([roleId])
+  @@index([resource, action])
+  @@map("role_permissions")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  employeeId String?
+  companyId  String?
+  action     String
+  resource   String
+  resourceId String?
+  status     String
+  ipAddress  String?
+  userAgent  String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([employeeId, createdAt])
+  @@index([userId, createdAt])
+  @@index([companyId, action, createdAt])
+  @@index([resource, resourceId])
+  @@map("audit_logs")
+}
+
+model GSTReport {
+  id            String        @id @default(cuid())
+  companyId     String
+  reportType    GSTReportType
+  period        String
+  fyYear        String
+  gstin         String
+  b2bInvoices   Json?
+  b2cInvoices   Json?
+  creditNotes   Json?
+  debitNotes    Json?
+  hsnSummary    Json?
+  outwardSupply Json?
+  inwardSupply  Json?
+  itcClaimed    Json?
+  taxPayable    Json?
+  totalSales    Float         @default(0)
+  totalPurchase Float         @default(0)
+  totalGST      Float         @default(0)
+  cgst          Float         @default(0)
+  sgst          Float         @default(0)
+  igst          Float         @default(0)
+  status        GSTStatus     @default(Draft)
+  filedAt       DateTime?
+  filedBy       String?
+  generatedBy   String
+  generatedAt   DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, period])
+  @@index([reportType, status])
+  @@index([generatedAt])
+  @@map("gst_reports")
+}
+
+model ExpenseCategory {
+  id          String    @id @default(cuid())
+  companyId   String
+  name        String
+  description String?
+  gstRate     Float?
+  hsnCode     String?
+  color       String?
+  icon        String?
+  keywords    String[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  expenses    Expense[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("expense_categories")
+}
+
+model Expense {
+  id             String           @id @default(cuid())
+  companyId      String
+  currency       String           @default("INR")
+  exchangeRate   Float            @default(1.0)
+  categoryId     String?
+  description    String
+  amount         Float
+  gstAmount      Float            @default(0)
+  totalAmount    Float
+  date           DateTime
+  vendor         String?
+  invoiceNumber  String?
+  paymentMethod  String?
+  receiptUrl     String?
+  ocrData        Json?
+  gstin          String?
+  hsnCode        String?
+  gstRate        Float?
+  aiCategoryId   String?
+  aiConfidence   Float?
+  manualOverride Boolean          @default(false)
+  status         ExpenseStatus    @default(Pending)
+  approvedBy     String?
+  approvedAt     DateTime?
+  createdBy      String
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  costCenterId   String?
+  category       ExpenseCategory? @relation(fields: [categoryId], references: [id])
+  company        Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  costCenter     CostCenter?      @relation(fields: [costCenterId], references: [id])
+
+  @@index([companyId, date])
+  @@index([categoryId])
+  @@index([status])
+  @@index([createdBy])
+  @@index([costCenterId])
+  @@map("expenses")
+}
+
+model AIIntent {
+  id           String   @id @default(cuid())
+  intent       String
+  query        String
+  entities     Json
+  confidence   Float
+  userId       String?
+  employeeId   String?
+  companyId    String
+  responseTime Int
+  successful   Boolean
+  errorMessage String?
+  createdAt    DateTime @default(now())
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, intent])
+  @@index([createdAt])
+  @@index([successful])
+  @@map("ai_intents")
+}
+
+model DailyWorkDigest {
+  id              String     @id @default(cuid())
+  companyId       String
+  userId          String?
+  employeeId      String?
+  date            DateTime
+  pendingInvoices Int        @default(0)
+  overdueInvoices Int        @default(0)
+  todayInvoices   Int        @default(0)
+  pendingExpenses Int        @default(0)
+  todayExpenses   Int        @default(0)
+  pendingPayments Float      @default(0)
+  todayRevenue    Float      @default(0)
+  summary         Json?
+  recommendations Json?
+  emailSent       Boolean    @default(false)
+  emailSentAt     DateTime?
+  whatsappSent    Boolean    @default(false)
+  whatsappSentAt  DateTime?
+  viewed          Boolean    @default(false)
+  viewedAt        DateTime?
+  aiGenerated     Boolean    @default(false)
+  mood            String?
+  healthScore     Int?
+  generatedAt     DateTime   @default(now())
+  company         Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  workItems       WorkItem[]
+
+  @@unique([companyId, date, userId, employeeId])
+  @@index([companyId, date])
+  @@index([userId])
+  @@index([employeeId])
+  @@map("daily_work_digests")
+}
+
+model WorkItem {
+  id           String           @id @default(cuid())
+  digestId     String
+  type         WorkItemType
+  priority     WorkItemPriority @default(Medium)
+  status       String
+  title        String
+  description  String?
+  amount       Float?
+  dueDate      DateTime?
+  resourceType String?
+  resourceId   String?
+  metadata     Json?
+  createdAt    DateTime         @default(now())
+  digest       DailyWorkDigest  @relation(fields: [digestId], references: [id], onDelete: Cascade)
+
+  @@index([digestId])
+  @@index([type, status])
+  @@map("work_items")
+}
+
+model Vendor {
+  id                    String                    @id @default(cuid())
+  companyId             String
+  vendorCode            String
+  name                  String
+  legalName             String?
+  displayName           String?
+  email                 String?
+  phone                 String?
+  alternatePhone        String?
+  website               String?
+  addressLine1          String?
+  addressLine2          String?
+  city                  String?
+  state                 String?
+  country               String                    @default("India")
+  zipcode               String?
+  gstin                 String?
+  pan                   String?
+  gstRegistrationType   GSTRegistrationType?      @default(Unregistered)
+  tan                   String?
+  cin                   String?
+  msmeRegistered        Boolean                   @default(false)
+  msmeNumber            String?
+  bankName              String?
+  accountNumber         String?
+  ifscCode              String?
+  accountHolder         String?
+  upiId                 String?
+  categoryId            String?
+  industryType          String?
+  businessType          VendorBusinessType        @default(Supplier)
+  status                VendorStatus              @default(Active)
+  rating                Float?                    @default(0)
+  ratingCount           Int                       @default(0)
+  creditLimit           Float?
+  creditDays            Int?                      @default(30)
+  outstandingAmount     Float                     @default(0)
+  totalPurchases        Float                     @default(0)
+  notes                 String?
+  tags                  String[]
+  customFields          Json?
+  profileImageUrl       String?
+  tdsApplicable         Boolean                   @default(false)
+  tdsSection            String?
+  tdsRate               Float?                    @default(0)
+  razorpayContactId     String?
+  razorpayFundAccountId String?
+  createdById           String
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+  lastPurchaseDate      DateTime?
+  whatsappEnabled       Boolean                   @default(true)
+  conversations         Conversation[]
+  customerContracts     CustomerContract[]
+  deliveryNotes         DeliveryNote[]
+  preferredItems        Item[]                    @relation("PreferredVendor")
+  purchaseOrders        PurchaseOrder[]
+  purchaseQuotations    PurchaseQuotation[]
+  shipments             Shipment[]
+  billSubmissions       VendorBillSubmission[]
+  contacts              VendorContact[]
+  contracts             VendorContract[]
+  vendorCredits         VendorCredit[]
+  documents             VendorDocument[]
+  insight               VendorInsight?            @relation("VendorInsightRelation")
+  notifications         VendorNotification[]
+  restrictions          VendorPaymentRestriction?
+  paymentTerms          VendorPaymentTerm[]
+  vendorPayments        VendorPayment[]
+  portalAccess          VendorPortalAccess[]
+  ratings               VendorRating[]
+  transactions          VendorTransaction[]
+  uploadedDocs          VendorUploadedDocument[]  @relation("VendorUploads")
+  category              VendorCategory?           @relation(fields: [categoryId], references: [id])
+  company               Company                   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdBy             User                      @relation(fields: [createdById], references: [id])
+
+  @@unique([companyId, vendorCode])
+  @@unique([companyId, email])
+  @@index([companyId])
+  @@index([status])
+  @@index([categoryId])
+  @@index([createdById])
+  @@map("vendors")
+}
+
+model VendorCategory {
+  id          String   @id @default(cuid())
+  companyId   String
+  name        String
+  description String?
+  color       String?
+  icon        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  vendors     Vendor[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("vendor_categories")
+}
+
+model VendorContact {
+  id          String   @id @default(cuid())
+  vendorId    String
+  name        String
+  designation String?
+  email       String?
+  phone       String?
+  mobile      String?
+  isPrimary   Boolean  @default(false)
+  department  String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  vendor      Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@map("vendor_contacts")
+}
+
+model VendorPaymentTerm {
+  id              String   @id @default(cuid())
+  vendorId        String
+  termName        String
+  creditDays      Int      @default(30)
+  discountPercent Float?   @default(0)
+  discountDays    Int?
+  isDefault       Boolean  @default(false)
+  description     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  vendor          Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@map("vendor_payment_terms")
+}
+
+model VendorDocument {
+  id           String             @id @default(cuid())
+  vendorId     String
+  documentType VendorDocumentType
+  title        String
+  description  String?
+  fileUrl      String
+  fileName     String
+  fileSize     Int?
+  mimeType     String?
+  issueDate    DateTime?
+  expiryDate   DateTime?
+  isExpired    Boolean            @default(false)
+  verified     Boolean            @default(false)
+  verifiedBy   String?
+  verifiedAt   DateTime?
+  uploadedBy   String
+  uploadedAt   DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  vendor       Vendor             @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@index([documentType])
+  @@index([expiryDate])
+  @@map("vendor_documents")
+}
+
+model VendorPaymentRestriction {
+  id                   String   @id @default(cuid())
+  vendorId             String   @unique
+  companyId            String
+  allowedMethods       String[]
+  maxPaymentAmount     Float?
+  requireApprovalAbove Float?
+  notes                String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  company              Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  vendor               Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@index([companyId])
+  @@map("vendor_payment_restrictions")
+}
+
+model VendorTransaction {
+  id              String                  @id @default(cuid())
+  vendorId        String
+  companyId       String
+  transactionType VendorTransactionType
+  currency        String                  @default("INR")
+  exchangeRate    Float                   @default(1.0)
+  referenceNumber String?
+  date            DateTime
+  dueDate         DateTime?
+  amount          Float
+  gstAmount       Float                   @default(0)
+  totalAmount     Float
+  paidAmount      Float                   @default(0)
+  balanceAmount   Float
+  status          VendorTransactionStatus @default(Pending)
+  description     String?
+  notes           String?
+  linkedInvoiceId String?
+  linkedExpenseId String?
+  metadata        Json?
+  disputeReason   String?
+  disputeResponse String?
+  acknowledgedAt  DateTime?
+  acknowledgedBy  String?
+  tdsAmount       Float                   @default(0)
+  tdsSection      String?
+  tdsRate         Float?                  @default(0)
+  natureOfPayment String?
+  tdsChallanId    String?
+  tdsChallan      TDSChallan?             @relation(fields: [tdsChallanId], references: [id])
+  costCenterId    String?
+  createdBy       String
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  payments        VendorPayment[]
+  vendor          Vendor                  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  costCenter      CostCenter?             @relation(fields: [costCenterId], references: [id])
+
+  @@unique([companyId, referenceNumber])
+  @@index([vendorId])
+  @@index([companyId])
+  @@index([status])
+  @@index([date])
+  @@index([costCenterId])
+  @@index([tdsChallanId])
+  @@map("vendor_transactions")
+}
+
+model TDSChallan {
+  id            String              @id @default(cuid())
+  companyId     String
+  bsrCode       String
+  challanNumber String
+  challanDate   DateTime
+  amount        Float
+  interest      Float               @default(0)
+  fee           Float               @default(0)
+  totalAmount   Float
+  paymentMode   String?             @default("E-payment")
+  bankName      String?
+  quarter       String // e.g. "Q1"
+  financialYear String // e.g. "2024-25"
+  notes         String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  company       Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  transactions  VendorTransaction[]
+
+  @@unique([companyId, bsrCode, challanNumber, challanDate])
+  @@index([companyId])
+  @@index([quarter, financialYear])
+  @@map("tds_challans")
+}
+
+model VendorRating {
+  id        String   @id @default(cuid())
+  vendorId  String
+  companyId String
+  rating    Float
+  quality   Float?
+  delivery  Float?
+  pricing   Float?
+  support   Float?
+  review    String?
+  ratedBy   String
+  ratedAt   DateTime @default(now())
+  vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@index([companyId])
+  @@map("vendor_ratings")
+}
+
+model VendorContract {
+  id             String         @id @default(cuid())
+  vendorId       String
+  companyId      String
+  contractNumber String
+  title          String
+  description    String?
+  startDate      DateTime
+  endDate        DateTime
+  value          Float?
+  currency       String         @default("INR")
+  status         ContractStatus @default(Active)
+  terms          String?
+  documentUrl    String?
+  autoRenew      Boolean        @default(false)
+  renewalNotice  Int?
+  createdBy      String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  vendor         Vendor         @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, contractNumber])
+  @@index([vendorId])
+  @@index([companyId])
+  @@index([status])
+  @@index([endDate])
+  @@map("vendor_contracts")
+}
+
+model VendorPortalAccess {
+  id           String                @id @default(cuid())
+  vendorId     String
+  companyId    String
+  email        String
+  passwordHash String
+  isActive     Boolean               @default(true)
+  role         String?               @default("vendor")
+  lastLoginAt  DateTime?
+  loginCount   Int                   @default(0)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  company      Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  vendor       Vendor                @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  sessions     VendorPortalSession[]
+
+  @@unique([vendorId, companyId])
+  @@unique([email, companyId])
+  @@index([companyId])
+  @@map("vendor_portal_access")
+}
+
+model VendorPortalSession {
+  id             String             @id @default(cuid())
+  portalAccessId String
+  token          String             @unique
+  userAgent      String?
+  ipAddress      String?
+  expiresAt      DateTime
+  createdAt      DateTime           @default(now())
+  portalAccess   VendorPortalAccess @relation(fields: [portalAccessId], references: [id], onDelete: Cascade)
+
+  @@index([portalAccessId])
+  @@index([token])
+  @@map("vendor_portal_sessions")
+}
+
+model VendorNotification {
+  id            String                 @id @default(cuid())
+  vendorId      String
+  companyId     String
+  type          VendorNotificationType
+  title         String
+  message       String
+  data          Json?
+  referenceType String?
+  referenceId   String?
+  isRead        Boolean                @default(false)
+  readAt        DateTime?
+  actionUrl     String?
+  createdAt     DateTime               @default(now())
+  expiresAt     DateTime?
+  vendor        Vendor                 @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId, isRead])
+  @@index([companyId])
+  @@index([createdAt])
+  @@map("vendor_notifications")
+}
+
+model VendorUploadedDocument {
+  id                String               @id @default(cuid())
+  vendorId          String
+  companyId         String
+  fileName          String
+  fileUrl           String
+  fileType          String
+  fileMimeType      String?
+  fileSize          Int?
+  s3Key             String?
+  documentRef       String?
+  fileHash          String?
+  description       String?
+  notes             String?
+  purchaseOrderId   String?
+  status            VendorDocumentStatus @default(Pending)
+  reviewedBy        String?
+  reviewedAt        DateTime?
+  reviewNotes       String?
+  convertedToBillId String?
+  expiryDate        DateTime?
+  uploadedAt        DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  purchaseOrder     PurchaseOrder?       @relation(fields: [purchaseOrderId], references: [id])
+  vendor            Vendor               @relation("VendorUploads", fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@index([companyId])
+  @@index([status])
+  @@index([purchaseOrderId])
+  @@index([documentRef])
+  @@map("vendor_uploaded_documents")
+}
+
+model POComment {
+  id              String        @id @default(cuid())
+  purchaseOrderId String
+  companyId       String
+  authorType      String
+  authorId        String
+  authorName      String
+  message         String
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseOrderId])
+  @@index([companyId])
+  @@index([createdAt])
+  @@map("po_comments")
+}
+
+model VendorBillSubmission {
+  id              String           @id @default(cuid())
+  vendorId        String
+  companyId       String
+  billNumber      String
+  billDate        DateTime
+  dueDate         DateTime?
+  totalAmount     Float
+  currency        String           @default("INR")
+  purchaseOrderId String?
+  notes           String?
+  lineItems       Json?
+  attachments     Json?
+  status          VendorBillStatus @default(Pending)
+  submittedAt     DateTime         @default(now())
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  reviewNotes     String?
+  convertedBillId String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  purchaseOrder   PurchaseOrder?   @relation(fields: [purchaseOrderId], references: [id])
+  vendor          Vendor           @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, billNumber])
+  @@index([vendorId])
+  @@index([companyId])
+  @@index([status])
+  @@index([purchaseOrderId])
+  @@map("vendor_bill_submissions")
+}
+
+model DeliveryNote {
+  id              String         @id @default(cuid())
+  vendorId        String
+  companyId       String
+  deliveryNumber  String
+  deliveryDate    DateTime
+  receivedDate    DateTime?
+  receivedBy      String?
+  purchaseOrderId String
+  deliveredItems  Json
+  status          DeliveryStatus @default(Pending)
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  purchaseOrder   PurchaseOrder  @relation(fields: [purchaseOrderId], references: [id])
+  vendor          Vendor         @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, deliveryNumber])
+  @@index([vendorId])
+  @@index([companyId])
+  @@index([purchaseOrderId])
+  @@index([status])
+  @@map("delivery_notes")
+}
+
+model Payment {
+  id               String         @id @default(cuid())
+  invoiceId        String?
+  companyId        String
+  customerId       String
+  amount           Float
+  currency         String         @default("INR")
+  status           PaymentStatus  @default(Pending)
+  gateway          PaymentGateway
+  gatewayOrderId   String?
+  gatewayPaymentId String?
+  gatewaySignature String?
+  method           PaymentMethod?
+  customerEmail    String?
+  customerPhone    String?
+  customerName     String?
+  metadata         Json?
+  failureReason    String?
+  initiatedAt      DateTime       @default(now())
+  completedAt      DateTime?
+  salesOrderId     String?
+  type             PaymentType    @default(INVOICE_PAYMENT)
+  receiptNumber    String?
+  receiptUrl       String?
+  company          Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer         Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  invoice          Invoice?       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  salesOrder       SalesOrder?    @relation(fields: [salesOrderId], references: [id])
+
+  @@unique([companyId, receiptNumber])
+  @@index([invoiceId])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([salesOrderId])
+  @@index([gatewayOrderId])
+  @@index([status])
+  @@map("payments")
+}
+
+model VendorPayment {
+  id              String              @id @default(cuid())
+  vendorId        String
+  companyId       String
+  purchaseOrderId String?
+  billId          String?
+  amount          Float
+  currency        String              @default("INR")
+  status          VendorPaymentStatus @default(Pending)
+  method          VendorPaymentMethod @default(BankTransfer)
+  referenceNumber String?
+  bankName        String?
+  chequeNumber    String?
+  chequeDate      DateTime?
+  vendorName      String?
+  vendorEmail     String?
+  paymentType     VendorPaymentType   @default(General)
+  attachments     Json?
+  receiptUrl      String?
+  receiptS3Key    String?
+  notes           String?
+  failureReason   String?
+  paymentDate     DateTime            @default(now())
+  initiatedAt     DateTime            @default(now())
+  completedAt     DateTime?
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  reviewNotes     String?
+  metadata        Json?
+  receiptNumber   String?
+  bill            VendorTransaction?  @relation(fields: [billId], references: [id])
+  company         Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  purchaseOrder   PurchaseOrder?      @relation(fields: [purchaseOrderId], references: [id])
+  vendor          Vendor              @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, receiptNumber])
+  @@index([vendorId])
+  @@index([companyId])
+  @@index([purchaseOrderId])
+  @@index([status])
+  @@index([paymentDate])
+  @@map("vendor_payments")
+}
+
+model PaymentAutomationConfig {
+  id                       String   @id @default(cuid())
+  companyId                String   @unique
+  autoApproveEnabled       Boolean  @default(true)
+  autoApproveMaxAmount     Float    @default(50000)
+  requireApprovalAbove     Float?
+  trustedVendorIds         String[]
+  trustedVendorMaxAmount   Float    @default(200000)
+  maxPayoutsPerDay         Int      @default(100)
+  dailyPayoutLimit         Float?
+  monthlyPayoutLimit       Float?
+  defaultPayoutMode        String   @default("IMPS")
+  queueIfLowBalance        Boolean  @default(true)
+  maxRetryAttempts         Int      @default(3)
+  retryDelayMinutes        Int      @default(30)
+  notifyOnPayoutSuccess    Boolean  @default(true)
+  notifyOnPayoutFailure    Boolean  @default(true)
+  alertEmails              String[]
+  alertOnLowBalance        Boolean  @default(true)
+  lowBalanceThreshold      Float    @default(10000)
+  autoReconcileEnabled     Boolean  @default(true)
+  primaryBankAccountId     String?
+  quantityTolerancePercent Float    @default(5)
+  amountTolerancePercent   Float    @default(2)
+  autoApproveBillOnMatch   Boolean  @default(true)
+  autoApproveBillUpTo      Float?
+  defaultPaymentTermDays   Int      @default(30)
+  earlyPaymentDiscountDays Int?
+  earlyPaymentDiscountPct  Float?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+  notifyVendorOnFailure    Boolean  @default(true)
+  notifyVendorOnSuccess    Boolean  @default(true)
+  company                  Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("payment_automation_configs")
+}
+
+model PayoutRetryQueue {
+  id              String      @id @default(cuid())
+  vendorPaymentId String
+  companyId       String
+  attemptCount    Int         @default(0)
+  lastAttemptAt   DateTime?
+  nextRetryAt     DateTime?
+  lastError       String?
+  status          RetryStatus @default(Pending)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([companyId])
+  @@index([status, nextRetryAt])
+  @@map("payout_retry_queue")
+}
+
+model SubscriptionPlan {
+  id             String               @id @default(cuid())
+  name           String               @unique
+  displayName    String
+  description    String?
+  planType       SubscriptionPlanType
+  price          Float
+  currency       String               @default("INR")
+  billingCycle   BillingCycle
+  trialDays      Int                  @default(30)
+  features       Json?
+  maxCompanies   Int?                 @default(1)
+  maxUsers       Int?                 @default(5)
+  maxInvoices    Int?
+  maxTeams       Int?
+  razorpayPlanId String?              @unique
+  isActive       Boolean              @default(true)
+  isPublic       Boolean              @default(true)
+  sortOrder      Int                  @default(0)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  subscriptions  Subscription[]
+
+  @@index([planType, isActive])
+  @@index([isPublic, sortOrder])
+  @@map("subscription_plans")
+}
+
+model Subscription {
+  id                     String                @id @default(cuid())
+  companyId              String                @unique
+  planId                 String
+  status                 SubscriptionStatus    @default(Trialing)
+  trialStart             DateTime?
+  trialEnd               DateTime?
+  isTrialUsed            Boolean               @default(false)
+  currentPeriodStart     DateTime?
+  currentPeriodEnd       DateTime?
+  cancelAtPeriodEnd      Boolean               @default(false)
+  cancelledAt            DateTime?
+  cancellationReason     String?
+  razorpaySubscriptionId String?               @unique
+  razorpayCustomerId     String?
+  autoRenew              Boolean               @default(true)
+  gracePeriodEndsAt      DateTime?
+  invoicesUsed           Int                   @default(0)
+  usersUsed              Int                   @default(0)
+  metadata               Json?
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
+  history                SubscriptionHistory[]
+  invoices               SubscriptionInvoice[]
+  company                Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  plan                   SubscriptionPlan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([planId])
+  @@index([status])
+  @@index([trialEnd])
+  @@index([currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+model SubscriptionHistory {
+  id             String              @id @default(cuid())
+  subscriptionId String
+  action         SubscriptionAction
+  fromStatus     SubscriptionStatus?
+  toStatus       SubscriptionStatus
+  fromPlanId     String?
+  toPlanId       String?
+  reason         String?
+  performedBy    String?
+  metadata       Json?
+  createdAt      DateTime            @default(now())
+  subscription   Subscription        @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, createdAt])
+  @@index([action])
+  @@map("subscription_history")
+}
+
+model SubscriptionInvoice {
+  id                 String                    @id @default(cuid())
+  subscriptionId     String
+  companyId          String
+  invoiceNumber      String                    @unique
+  amount             Float
+  tax                Float                     @default(0)
+  totalAmount        Float
+  currency           String                    @default("INR")
+  billingPeriodStart DateTime
+  billingPeriodEnd   DateTime
+  status             SubscriptionInvoiceStatus @default(Pending)
+  dueDate            DateTime
+  paidAt             DateTime?
+  paymentMethod      String?
+  razorpayInvoiceId  String?                   @unique
+  razorpayPaymentId  String?
+  razorpayOrderId    String?
+  attemptCount       Int                       @default(0)
+  lastAttemptAt      DateTime?
+  nextRetryAt        DateTime?
+  pdfUrl             String?
+  metadata           Json?
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+  subscription       Subscription              @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+  @@index([companyId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([nextRetryAt])
+  @@map("subscription_invoices")
+}
+
+model BankAccount {
+  id             String            @id @default(cuid())
+  companyId      String
+  accountName    String?
+  bankName       String
+  accountNumber  String
+  accountType    String            @default("savings")
+  ifsc           String?
+  ifscCode       String?
+  openingBalance Float             @default(0)
+  currentBalance Float             @default(0)
+  fipId          String?
+  linkRefNumber  String?
+  consentId      String?
+  consentStatus  String            @default("pending")
+  lastSyncedAt   DateTime?
+  isActive       Boolean           @default(true)
+  isPrimary      Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  company        Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  transactions   BankTransaction[]
+
+  @@unique([companyId, accountNumber])
+  @@index([companyId])
+  @@index([consentId])
+  @@map("bank_accounts")
+}
+
+model AAConsent {
+  id            String   @id @default(cuid())
+  companyId     String
+  userId        String?
+  consentHandle String   @unique
+  consentId     String?  @unique
+  status        String   @default("pending")
+  redirectUrl   String?
+  purpose       String   @default("bank_transactions")
+  fiTypes       String[] @default(["DEPOSIT"])
+  consentStart  DateTime
+  consentExpiry DateTime
+  dataFetchFrom DateTime
+  dataFetchTo   DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([companyId])
+  @@index([status])
+  @@map("aa_consents")
+}
+
+model Admin {
+  id        String         @id @default(cuid())
+  email     String         @unique
+  password  String
+  name      String
+  role      AdminRole      @default(Admin)
+  isActive  Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  sessions  AdminSession[]
+
+  @@index([email])
+  @@index([isActive])
+  @@map("admins")
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  adminId   String
+  token     String    @unique
+  createdAt DateTime  @default(now())
+  expiresAt DateTime?
+  admin     Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([token])
+  @@map("admin_sessions")
+}
+
+model Enquiry {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  message   String
+  status    EnquiryStatus @default(New)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@map("enquiries")
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  company     String?
+  rating      Int
+  title       String?
+  content     String
+  isApproved  Boolean  @default(false)
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isApproved])
+  @@index([isPublished])
+  @@index([createdAt])
+  @@map("reviews")
+}
+
+model ProductCategory {
+  id          String            @id @default(cuid())
+  companyId   String
+  name        String
+  description String?
+  parentId    String?
+  icon        String?
+  color       String?
+  isActive    Boolean           @default(true)
+  sortOrder   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  items       Item[]
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  parent      ProductCategory?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    ProductCategory[] @relation("CategoryHierarchy")
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([parentId])
+  @@map("product_categories")
+}
+
+model Estimate {
+  id                   String         @id @default(cuid())
+  companyId            String
+  customerId           String
+  estimateNumber       String
+  referenceNumber      String?
+  date                 DateTime       @default(now())
+  expiryDate           DateTime?
+  subtotal             Float          @default(0)
+  discountAmount       Float          @default(0)
+  discountPercent      Float?
+  taxAmount            Float          @default(0)
+  totalAmount          Float          @default(0)
+  status               EstimateStatus @default(Draft)
+  notes                String?
+  terms                String?
+  convertedToInvoiceId String?
+  convertedAt          DateTime?
+  createdById          String
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  // ===== Transport Details =====
+  vehicleNumber        String?
+  driverName           String?
+  driverLicense        String?
+  driverMobile         String?
+  truckOwner           String?
+  engineNumber         String?
+  chassisNumber        String?
+  transporterName      String?
+  transporterPhone     String?
+  biltyNumber          String?
+  saleOrderNumber      String?
+  reverseCharge        Boolean        @default(false)
+  salesPersonName      String?
+  // ===== Shipping Address (propagates to Invoice) =====
+  shippingName         String?
+  shippingAddress      String?
+  shippingCity         String?
+  shippingState        String?
+  shippingPincode      String?
+  shippingGstin        String?
+  shippingPhone        String?
+  brokerage            Float          @default(0)
+  cd                   Float          @default(0)
+  brokerId             String?
+  broker               Broker?        @relation(fields: [brokerId], references: [id])
+  items                EstimateItem[]
+  pdfUrl               String?
+  pdfStatus            String?        @default("pending")
+  pdfGeneratedAt       DateTime?
+  pdfError             String?
+  company              Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer             Customer       @relation(fields: [customerId], references: [id])
+
+  @@unique([companyId, estimateNumber])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([status])
+  @@map("estimates")
+}
+
+model EstimateItem {
+  id          String   @id @default(cuid())
+  estimateId  String
+  itemId      String?
+  description String
+  quantity    Float    @default(1)
+  rate        Float    @default(0)
+  discount    Float    @default(0)
+  taxRate     Float    @default(0)
+  amount      Float    @default(0)
+  sortOrder   Int      @default(0)
+  // ===== Enhanced Fields (GST Compliance) =====
+  hsnCode     String? // HSN/SAC Code
+  unit        String? // Unit of measurement (Nos, Kg, Qt, Pcs, etc.)
+  estimate    Estimate @relation(fields: [estimateId], references: [id], onDelete: Cascade)
+  item        Item?    @relation(fields: [itemId], references: [id])
+
+  @@index([estimateId])
+  @@index([itemId])
+  @@map("estimate_items")
+}
+
+model CreditNote {
+  id               String           @id @default(cuid())
+  companyId        String
+  customerId       String
+  invoiceId        String?
+  creditNoteNumber String
+  referenceNumber  String?
+  date             DateTime         @default(now())
+  subtotal         Float            @default(0)
+  taxAmount        Float            @default(0)
+  totalAmount      Float            @default(0)
+  appliedAmount    Float            @default(0)
+  balanceAmount    Float            @default(0)
+  status           CreditNoteStatus @default(Open)
+  reason           String?
+  notes            String?
+  createdById      String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  // ===== Transport Details =====
+  vehicleNumber    String?
+  driverName       String?
+  driverLicense    String?
+  driverMobile     String?
+  truckOwner       String?
+  engineNumber     String?
+  chassisNumber    String?
+  transporterName  String?
+  transporterPhone String?
+  biltyNumber      String?
+  saleOrderNumber  String?
+  reverseCharge    Boolean          @default(false)
+  salesPersonName  String?
+  // ===== Shipping Address =====
+  shippingName     String?
+  shippingAddress  String?
+  shippingCity     String?
+  shippingState    String?
+  shippingPincode  String?
+  shippingGstin    String?
+  shippingPhone    String?
+  items            CreditNoteItem[]
+  company          Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer         Customer         @relation(fields: [customerId], references: [id])
+  invoice          Invoice?         @relation(fields: [invoiceId], references: [id])
+
+  @@unique([companyId, creditNoteNumber])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([invoiceId])
+  @@index([status])
+  @@map("credit_notes")
+}
+
+model CreditNoteItem {
+  id           String     @id @default(cuid())
+  creditNoteId String
+  itemId       String?
+  description  String
+  quantity     Float      @default(1)
+  rate         Float      @default(0)
+  taxRate      Float      @default(0)
+  amount       Float      @default(0)
+  // ===== Enhanced Fields (GST Compliance) =====
+  hsnCode      String? // HSN/SAC Code
+  unit         String? // Unit of measurement
+  creditNote   CreditNote @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
+
+  @@index([creditNoteId])
+  @@map("credit_note_items")
+}
+
+model PurchaseOrder {
+  id                  String                   @id @default(cuid())
+  companyId           String
+  vendorId            String
+  poNumber            String
+  referenceNumber     String?
+  date                DateTime                 @default(now())
+  expectedDate        DateTime?
+  subtotal            Float                    @default(0)
+  discountAmount      Float                    @default(0)
+  taxAmount           Float                    @default(0)
+  totalAmount         Float                    @default(0)
+  paidAmount          Float                    @default(0)
+  status              PurchaseOrderStatus      @default(Draft)
+  vendorAcceptedAt    DateTime?
+  vendorDeclinedAt    DateTime?
+  vendorDeclineReason String?
+  vendorNotes         String?
+  vendorViewedAt      DateTime?
+  convertedToBillId   String?
+  convertedAt         DateTime?
+  // ===== Transport Details =====
+  vehicleNumber       String?
+  driverName          String?
+  driverLicense       String?
+  driverMobile        String?
+  truckOwner          String?
+  engineNumber        String?
+  chassisNumber       String?
+  transporterName     String?
+  transporterPhone    String?
+  biltyNumber         String?
+  saleOrderNumber     String?
+  reverseCharge       Boolean                  @default(false)
+  salesPersonName     String?
+  // ===== Shipping Address (Incoming) =====
+  shippingName        String?
+  shippingAddress     String?
+  shippingCity        String?
+  shippingState       String?
+  shippingPincode     String?
+  shippingGstin       String?
+  shippingPhone       String?
+  deliveryAddress     String? // Kept for legacy compatibility if needed
+  notes               String?
+  terms               String?
+  createdById         String
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  vendorPayments      VendorPayment[]
+  goodsReceipts       GoodsReceipt[]
+  loadingAdvices      LoadingAdvice[]
+  comments            POComment[]
+  items               PurchaseOrderItem[]
+  pdfUrl              String?
+  pdfStatus           String?                  @default("pending")
+  pdfGeneratedAt      DateTime?
+  pdfError            String?
+  company             Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  vendor              Vendor                   @relation(fields: [vendorId], references: [id])
+  shipments           Shipment[]
+  billSubmissions     VendorBillSubmission[]
+  uploadedDocs        VendorUploadedDocument[]
+  DeliveryNote        DeliveryNote[]
+  brokerId            String?
+  broker              Broker?                  @relation(fields: [brokerId], references: [id])
+  brokerage           Float?                   @default(0)
+  cd                  Float?                   @default(0)
+
+  @@unique([companyId, poNumber])
+  @@index([companyId])
+  @@index([vendorId])
+  @@index([status])
+  @@index([brokerId])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id              String        @id @default(cuid())
+  purchaseOrderId String
+  itemId          String?
+  title           String? // Added missing title
+  description     String
+  quantity        Float         @default(1)
+  rate            Float         @default(0)
+  taxRate         Float         @default(0)
+  discount        Float         @default(0)
+  amount          Float         @default(0)
+  // ===== Enhanced Fields (GST Compliance) =====
+  hsnCode         String?
+  unit            String?
+  receivedQty     Float         @default(0)
+  sortOrder       Int           @default(0)
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseOrderId])
+  @@map("purchase_order_items")
+}
+
+model Notification {
+  id             String                    @id @default(cuid())
+  companyId      String
+  userId         String?
+  employeeId     String?
+  targetType     String                    @default("USER")
+  type           NotificationType
+  category       NotificationCategory      @default(GENERAL)
+  priority       NotificationPriority      @default(NORMAL)
+  title          String
+  message        String
+  richContent    String?
+  data           Json?
+  actionUrl      String?
+  actionLabel    String?
+  actions        Json?
+  imageUrl       String?
+  iconType       String?
+  source         String?
+  referenceType  String?
+  referenceId    String?
+  isRead         Boolean                   @default(false)
+  readAt         DateTime?
+  isArchived     Boolean                   @default(false)
+  archivedAt     DateTime?
+  inAppDelivered Boolean                   @default(false)
+  emailDelivered Boolean                   @default(false)
+  pushDelivered  Boolean                   @default(false)
+  smsDelivered   Boolean                   @default(false)
+  scheduledFor   DateTime?
+  expiresAt      DateTime?
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+  deliveryLogs   NotificationDeliveryLog[]
+  company        Company                   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee       Employee?                 @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  user           User?                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, userId, isRead])
+  @@index([companyId, employeeId, isRead])
+  @@index([companyId, type])
+  @@index([companyId, category])
+  @@index([scheduledFor])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model NotificationDeliveryLog {
+  id             String       @id @default(cuid())
+  notificationId String
+  channel        String
+  status         String
+  attemptCount   Int          @default(1)
+  lastAttemptAt  DateTime     @default(now())
+  deliveredAt    DateTime?
+  failureReason  String?
+  metadata       Json?
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([notificationId])
+  @@index([status])
+  @@map("notification_delivery_logs")
+}
+
+model NotificationTemplate {
+  id            String           @id @default(cuid())
+  companyId     String?
+  type          NotificationType
+  channel       String
+  titleTemplate String
+  bodyTemplate  String
+  richTemplate  String?
+  locale        String           @default("en")
+  isActive      Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([companyId, type, channel, locale])
+  @@index([type])
+  @@map("notification_templates")
+}
+
+model NotificationPreference {
+  id               String               @id @default(cuid())
+  companyId        String
+  userId           String?
+  employeeId       String?
+  notificationType NotificationType
+  category         NotificationCategory @default(GENERAL)
+  inAppEnabled     Boolean              @default(true)
+  emailEnabled     Boolean              @default(true)
+  pushEnabled      Boolean              @default(false)
+  smsEnabled       Boolean              @default(false)
+  emailDigest      String               @default("INSTANT")
+  quietHoursStart  String?
+  quietHoursEnd    String?
+  timezone         String               @default("Asia/Kolkata")
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  whatsappEnabled  Boolean              @default(true)
+  company          Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, userId, notificationType])
+  @@unique([companyId, employeeId, notificationType])
+  @@index([companyId])
+  @@map("notification_preferences")
+}
+
+model BankTransaction {
+  id             String      @id @default(cuid())
+  bankAccountId  String
+  companyId      String
+  date           DateTime
+  description    String
+  reference      String?
+  type           String
+  amount         Float
+  isReconciled   Boolean     @default(false)
+  reconciledAt   DateTime?
+  reconciledById String?
+  matchedType    String?
+  matchedId      String?
+  importedFrom   String?
+  externalRef    String?
+  projectId      String?
+  attachmentUrl  String?
+  tdsAmount      Float       @default(0)
+  tdsRate        Float       @default(0)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  bankAccount    BankAccount @relation(fields: [bankAccountId], references: [id], onDelete: Cascade)
+  project        Project?    @relation(fields: [projectId], references: [id])
+
+  @@index([bankAccountId])
+  @@index([companyId])
+  @@index([projectId])
+  @@index([date])
+  @@index([isReconciled])
+  @@index([matchedId])
+  @@index([externalRef])
+  @@index([importedFrom])
+  @@map("bank_transactions")
+}
+
+model CompanyBankingSettings {
+  id                     String    @id @default(cuid())
+  companyId              String    @unique
+  autoReconcileEnabled   Boolean   @default(false)
+  autoReconcileThreshold Float     @default(95.0)
+  matchToleranceDays     Int       @default(3)
+  matchTolerancePercent  Float     @default(1.0)
+  syncFrequency          String    @default("manual")
+  notifyOnUnreconciled   Boolean   @default(true)
+  unreconciledThreshold  Int       @default(50)
+  baseCurrency           String    @default("INR")
+  supportedCurrencies    String[]  @default(["INR"])
+  lastSyncAt             DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+  company                Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("company_banking_settings")
+}
+
+model ReconciliationPattern {
+  id          String   @id @default(cuid())
+  companyId   String
+  pattern     String
+  categoryId  String?
+  matchedType String?
+  usageCount  Int      @default(1)
+  lastUsedAt  DateTime @default(now())
+  confidence  Float    @default(0.8)
+  isActive    Boolean  @default(true)
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, pattern])
+  @@index([companyId])
+  @@map("reconciliation_patterns")
+}
+
+model SalesOrder {
+  id               String           @id @default(cuid())
+  companyId        String
+  customerId       String
+  orderNumber      String
+  orderDate        DateTime         @default(now())
+  dueDate          DateTime?
+  referenceNumber  String?
+  estimateId       String?
+  subTotal         Float
+  cgst             Float            @default(0)
+  sgst             Float            @default(0)
+  igst             Float            @default(0)
+  totalGST         Float            @default(0)
+  totalAmount      Float
+  tcsAmount        Float            @default(0)
+  tcsSection       String?
+  tcsRate          Float?           @default(0)
+  currency         String           @default("INR")
+  exchangeRate     Float            @default(1.0)
+  status           SalesOrderStatus @default(Draft)
+  deliveryStatus   SODeliveryStatus @default(NotDelivered)
+  shippingMethod   String?
+  shippingCost     Float            @default(0)
+  expectedDelivery DateTime?
+  // ===== Transport Details =====
+  vehicleNumber    String?
+  driverName       String?
+  driverLicense    String?
+  driverMobile     String?
+  truckOwner       String?
+  engineNumber     String?
+  chassisNumber    String?
+  transporterName  String?
+  transporterPhone String?
+  biltyNumber      String?
+  saleOrderNumber  String? // In SalesOrder, this might be redundant but keeping for consistency
+  reverseCharge    Boolean          @default(false)
+  salesPersonName  String?
+  // ===== Shipping Address =====
+  shippingName     String?
+  shippingAddress  String?
+  shippingCity     String?
+  shippingState    String?
+  shippingPincode  String?
+  shippingGstin    String?
+  shippingPhone    String?
+  brokerage        Float            @default(0)
+  cd               Float            @default(0)
+  notes            String?
+  terms            String?
+  createdById      String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  payments         Payment[]
+  returnRequests   ReturnRequest[]  @relation("ReturnRequestSalesOrder")
+  items            SalesOrderItem[]
+  company          Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer         Customer         @relation(fields: [customerId], references: [id])
+  shipments        Shipment[]
+  loadingAdvices   LoadingAdvice[]
+  dispatchOrders   DispatchOrder[]
+  pdfUrl           String?
+  pdfStatus        String?          @default("pending")
+  pdfGeneratedAt   DateTime?
+  pdfError         String?
+  Broker           Broker?          @relation(fields: [brokerId], references: [id])
+  brokerId         String?
+
+  @@unique([companyId, orderNumber])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([status])
+  @@map("sales_orders")
+}
+
+model SalesOrderItem {
+  id                String     @id @default(cuid())
+  salesOrderId      String
+  itemId            String?
+  title             String
+  description       String?
+  quantity          Float
+  rate              Float
+  gstRate           Float      @default(18)
+  total             Float
+  // ===== Enhanced Fields (GST Compliance) =====
+  hsnCode           String?
+  unit              String?
+  discount          Float?     @default(0)
+  quantityDelivered Float      @default(0)
+  quantityInvoiced  Float      @default(0)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  item              Item?      @relation(fields: [itemId], references: [id])
+  salesOrder        SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+
+  @@index([salesOrderId])
+  @@map("sales_order_items")
+}
+
+model Budget {
+  id                 String         @id @default(cuid())
+  companyId          String
+  name               String
+  description        String?
+  fiscalYear         String
+  startDate          DateTime
+  endDate            DateTime
+  type               BudgetType     @default(Annual)
+  status             BudgetStatus   @default(Draft)
+  totalBudgeted      Float          @default(0)
+  totalActual        Float          @default(0)
+  variance           Float          @default(0)
+  warningThreshold   Int            @default(80)
+  criticalThreshold  Int            @default(95)
+  createdById        String?
+  approvedBy         String?
+  approvedAt         DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  approvalHistory    Json?
+  approvalStatus     ApprovalStatus @default(Pending)
+  budgetFor          BudgetFor      @default(Expense)
+  linkedDepartmentId String?
+  linkedProjectId    String?
+  items              BudgetItem[]
+  periods            BudgetPeriod[]
+  company            Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, name, fiscalYear])
+  @@index([companyId])
+  @@index([fiscalYear])
+  @@map("budgets")
+}
+
+model BudgetItem {
+  id             String             @id @default(cuid())
+  budgetId       String
+  categoryType   String
+  categoryId     String
+  categoryName   String
+  budgetedAmount Float              @default(0)
+  actualAmount   Float              @default(0)
+  variance       Float              @default(0)
+  notes          String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  periods        BudgetItemPeriod[]
+  budget         Budget             @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+
+  @@unique([budgetId, categoryId])
+  @@index([budgetId])
+  @@map("budget_items")
+}
+
+model BudgetPeriod {
+  id            String             @id @default(cuid())
+  budgetId      String
+  period        String
+  startDate     DateTime
+  endDate       DateTime
+  totalBudgeted Float              @default(0)
+  totalActual   Float              @default(0)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  items         BudgetItemPeriod[]
+  budget        Budget             @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+
+  @@unique([budgetId, period])
+  @@index([budgetId])
+  @@map("budget_periods")
+}
+
+model BudgetItemPeriod {
+  id             String       @id @default(cuid())
+  budgetItemId   String
+  budgetPeriodId String
+  budgetedAmount Float        @default(0)
+  actualAmount   Float        @default(0)
+  createdAt      DateTime     @default(now())
+  budgetItem     BudgetItem   @relation(fields: [budgetItemId], references: [id], onDelete: Cascade)
+  budgetPeriod   BudgetPeriod @relation(fields: [budgetPeriodId], references: [id], onDelete: Cascade)
+
+  @@unique([budgetItemId, budgetPeriodId])
+  @@map("budget_item_periods")
+}
+
+model TimeEntry {
+  id             String          @id @default(cuid())
+  companyId      String
+  employeeId     String?
+  userId         String?
+  projectId      String?
+  customerId     String?
+  taskName       String?
+  description    String?
+  date           DateTime
+  startTime      DateTime?
+  endTime        DateTime?
+  duration       Int
+  isBillable     Boolean         @default(true)
+  hourlyRate     Float?
+  billableAmount Float           @default(0)
+  status         TimeEntryStatus @default(Draft)
+  invoicedAt     DateTime?
+  invoiceId      String?
+  isRunning      Boolean         @default(false)
+  timerStarted   DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  company        Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer       Customer?       @relation(fields: [customerId], references: [id])
+  project        Project?        @relation(fields: [projectId], references: [id])
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([projectId])
+  @@index([date])
+  @@map("time_entries")
+}
+
+model Timesheet {
+  id             String          @id @default(cuid())
+  companyId      String
+  employeeId     String
+  weekStarting   DateTime
+  weekEnding     DateTime
+  totalHours     Float           @default(0)
+  billableHours  Float           @default(0)
+  status         TimesheetStatus @default(Draft)
+  submittedAt    DateTime?
+  approvedBy     String?
+  approvedAt     DateTime?
+  rejectedReason String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  company        Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, employeeId, weekStarting])
+  @@index([companyId])
+  @@index([employeeId])
+  @@map("timesheets")
+}
+
+model VendorCredit {
+  id              String                    @id @default(cuid())
+  companyId       String
+  vendorId        String
+  creditNumber    String
+  date            DateTime                  @default(now())
+  billId          String?
+  purchaseOrderId String?
+  referenceNumber String?
+  subTotal        Float
+  taxAmount       Float                     @default(0)
+  totalAmount     Float
+  usedAmount      Float                     @default(0)
+  balanceAmount   Float
+  status          VendorCreditStatus        @default(Open)
+  reason          String?
+  notes           String?
+  createdById     String?
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  pdfUrl          String?
+  pdfStatus       String?                   @default("pending")
+  pdfGeneratedAt  DateTime?
+  pdfError        String?
+  applications    VendorCreditApplication[]
+  items           VendorCreditItem[]
+  company         Company                   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  vendor          Vendor                    @relation(fields: [vendorId], references: [id])
+
+  @@unique([companyId, creditNumber])
+  @@index([companyId])
+  @@index([vendorId])
+  @@index([status])
+  @@map("vendor_credits")
+}
+
+model VendorCreditItem {
+  id             String       @id @default(cuid())
+  vendorCreditId String
+  description    String
+  quantity       Float
+  rate           Float
+  taxRate        Float        @default(0)
+  amount         Float
+  vendorCredit   VendorCredit @relation(fields: [vendorCreditId], references: [id], onDelete: Cascade)
+
+  @@index([vendorCreditId])
+  @@map("vendor_credit_items")
+}
+
+model VendorCreditApplication {
+  id             String       @id @default(cuid())
+  vendorCreditId String
+  billId         String
+  amount         Float
+  appliedAt      DateTime     @default(now())
+  appliedBy      String?
+  vendorCredit   VendorCredit @relation(fields: [vendorCreditId], references: [id], onDelete: Cascade)
+
+  @@index([vendorCreditId])
+  @@index([billId])
+  @@map("vendor_credit_applications")
+}
+
+model BankRule {
+  id            String    @id @default(cuid())
+  companyId     String
+  name          String
+  isActive      Boolean   @default(true)
+  priority      Int       @default(0)
+  conditions    Json
+  categoryId    String?
+  categoryName  String?
+  description   String?
+  markAs        String?
+  appliedCount  Int       @default(0)
+  lastAppliedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([isActive])
+  @@map("bank_rules")
+}
+
+model GoodsReceipt {
+  id                    String             @id @default(cuid())
+  companyId             String
+  vendorId              String
+  grnNumber             String
+  purchaseOrderId       String
+  receiptDate           DateTime           @default(now())
+  totalQuantityOrdered  Float
+  totalQuantityReceived Float
+  status                GRNStatus          @default(Draft)
+  notes                 String?
+  receivedBy            String?
+  inspectedBy           String?
+  // ===== Industrial Logistics =====
+  vehicleNumber         String?
+  driverName            String?
+  driverPhone           String?
+  gatePassNumber        String?
+  referenceInvoiceNo    String?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  items                 GoodsReceiptItem[]
+  purchaseOrder         PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id])
+
+  @@unique([companyId, grnNumber])
+  @@index([companyId])
+  @@index([vendorId])
+  @@index([purchaseOrderId])
+  @@map("goods_receipts")
+}
+
+model GoodsReceiptItem {
+  id               String       @id @default(cuid())
+  goodsReceiptId   String
+  itemId           String?
+  description      String?
+  quantityOrdered  Float
+  quantityReceived Float
+  quantityRejected Float        @default(0)
+  rejectionReason  String?
+  batchNumber      String?
+  serialNumbers    String[]
+  actualWeight     Float?
+  qualityStatus    String?
+  goodsReceipt     GoodsReceipt @relation(fields: [goodsReceiptId], references: [id], onDelete: Cascade)
+
+  @@index([goodsReceiptId])
+  @@map("goods_receipt_items")
+}
+
+model BatchInventory {
+  id                String       @id @default(cuid())
+  companyId         String
+  itemId            String
+  warehouseId       String?
+  batchNumber       String
+  manufacturingDate DateTime?
+  expiryDate        DateTime?
+  initialQuantity   Float
+  currentQuantity   Float
+  reservedQuantity  Float        @default(0)
+  costPrice         Float?
+  status            BatchStatus  @default(Active)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  item              Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  warehouse         Warehouse?   @relation(fields: [warehouseId], references: [id])
+  qualityTest       QualityTest?
+  stockMovements    StockMovement[]
+
+  @@unique([itemId, batchNumber])
+  @@index([companyId])
+  @@index([itemId])
+  @@index([expiryDate])
+  @@map("batch_inventory")
+}
+
+model SerialNumber {
+  id              String       @id @default(cuid())
+  companyId       String
+  itemId          String
+  warehouseId     String?
+  serialNumber    String
+  status          SerialStatus @default(InStock)
+  purchaseOrderId String?
+  invoiceId       String?
+  customerId      String?
+  soldAt          DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  item            Item         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  warehouse       Warehouse?   @relation(fields: [warehouseId], references: [id])
+
+  @@unique([itemId, serialNumber])
+  @@index([companyId])
+  @@index([itemId])
+  @@index([status])
+  @@map("serial_numbers")
+}
+
+model CustomerInsight {
+  id                 String    @id @default(cuid())
+  companyId          String
+  customerId         String    @unique
+  lifetimeValue      Float     @default(0)
+  totalTransactions  Int       @default(0)
+  averageOrderValue  Float     @default(0)
+  averagePaymentDays Float     @default(0)
+  paymentScore       Int       @default(50)
+  latePaymentCount   Int       @default(0)
+  lastPurchaseDate   DateTime?
+  purchaseFrequency  Float?
+  churnRisk          Float?
+  segment            String?   @default("New")
+  aiReasoning        String?
+  aiStrategy         String?
+  nextBestAction     String?
+  keyTrends          Json?
+  recommendations    Json?
+  anomalies          Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  lastCalculatedAt   DateTime  @default(now())
+  company            Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer           Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, customerId])
+  @@index([companyId])
+  @@index([segment])
+  @@map("customer_insights")
+}
+
+model VendorInsight {
+  id                String    @id @default(cuid())
+  companyId         String
+  vendorId          String    @unique
+  totalPurchases    Float     @default(0)
+  totalTransactions Int       @default(0)
+  averageOrderValue Float     @default(0)
+  averageLeadTime   Float     @default(0)
+  reliabilityScore  Int       @default(50)
+  lateDeliveryCount Int       @default(0)
+  lastPurchaseDate  DateTime?
+  purchaseFrequency Float?
+  supplyRisk        Float?
+  segment           String?
+  aiReasoning       String?
+  aiStrategy        String?
+  nextBestAction    String?
+  lastCalculatedAt  DateTime  @default(now())
+  vendor            Vendor    @relation("VendorInsightRelation", fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, vendorId])
+  @@index([companyId])
+  @@index([segment])
+  @@map("vendor_insights")
+}
+
+model ReportingPreference {
+  id                        String   @id @default(cuid())
+  companyId                 String   @unique
+  ltvVipThreshold           Float    @default(100000)
+  ltvPremiumThreshold       Float    @default(50000)
+  ltvRegularThreshold       Float    @default(10000)
+  reliabilityScoreDeduction Int      @default(5)
+  supplyRiskBaseline        Float    @default(0.2)
+  agingBuckets              Json?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+  company                   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("reporting_preferences")
+}
+
+model ReportSnapshot {
+  id         String    @id @default(cuid())
+  companyId  String
+  reportType String
+  data       Json
+  periodFrom DateTime?
+  periodTo   DateTime?
+  createdAt  DateTime  @default(now())
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([reportType])
+  @@index([createdAt])
+  @@map("report_snapshots")
+}
+
+model TwoFactorAuth {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  secret          String
+  isEnabled       Boolean   @default(false)
+  backupCodes     String[]
+  usedBackupCodes String[]
+  lastUsedAt      DateTime?
+  setupAt         DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("two_factor_auth")
+}
+
+model LoginAttempt {
+  id         String   @id @default(cuid())
+  userId     String?
+  email      String
+  ipAddress  String
+  userAgent  String?
+  success    Boolean
+  failReason String?
+  createdAt  DateTime @default(now())
+
+  @@index([email])
+  @@index([ipAddress])
+  @@index([createdAt])
+  @@map("login_attempts")
+}
+
+model IPWhitelist {
+  id          String   @id @default(cuid())
+  companyId   String
+  ipAddress   String
+  description String?
+  isActive    Boolean  @default(true)
+  createdBy   String
+  createdAt   DateTime @default(now())
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, ipAddress])
+  @@index([companyId])
+  @@map("ip_whitelist")
+}
+
+model Carrier {
+  id                  String          @id @default(cuid())
+  companyId           String
+  name                String
+  code                String
+  type                CarrierType     @default(Courier)
+  trackingUrl         String?
+  apiEndpoint         String?
+  apiKey              String?
+  apiSecret           String?
+  webhookSecret       String?
+  isActive            Boolean         @default(true)
+  isDefault           Boolean         @default(false)
+  supportsPickup      Boolean         @default(false)
+  supportsCOD         Boolean         @default(false)
+  supportsReverseShip Boolean         @default(false)
+  supportedModes      String[]
+  baseRate            Float?
+  perKgRate           Float?
+  codCharge           Float?
+  fuelSurcharge       Float?
+  contactName         String?
+  contactPhone        String?
+  contactEmail        String?
+  serviceablePincodes String[]
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  company             Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  manifests           Manifest[]
+  returnRequests      ReturnRequest[] @relation("ReturnCarrier")
+  shipments           Shipment[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@index([isActive])
+  @@map("carriers")
+}
+
+model Shipment {
+  id                  String              @id @default(cuid())
+  companyId           String
+  shipmentNumber      String
+  trackingNumber      String?
+  secondaryTracking   String?
+  type                ShipmentType        @default(Outbound)
+  priority            ShipmentPriority    @default(Standard)
+  mode                ShipmentMode        @default(Surface)
+  salesOrderId        String?
+  invoiceId           String?
+  purchaseOrderId     String?
+  customerId          String?
+  vendorId            String?
+  carrierId           String?
+  driverId            String?
+  deliverySlotId      String?
+  warehouseId         String?
+  assignedAt          DateTime?
+  estimatedArrival    DateTime?
+  status              ShipmentStatus      @default(Draft)
+  substatus           String?
+  scheduledPickup     DateTime?
+  actualPickup        DateTime?
+  estimatedDelivery   DateTime?
+  actualDelivery      DateTime?
+  promisedDelivery    DateTime?
+  declaredWeight      Float?
+  actualWeight        Float?
+  volumetricWeight    Float?
+  chargeableWeight    Float?
+  totalBoxes          Int                 @default(1)
+  originName          String?
+  originCompany       String?
+  originPhone         String?
+  originEmail         String?
+  originAddressLine1  String?
+  originAddressLine2  String?
+  originCity          String?
+  originState         String?
+  originPincode       String?
+  originCountry       String              @default("India")
+  originLat           Float?
+  originLng           Float?
+  destName            String?
+  destCompany         String?
+  destPhone           String?
+  destEmail           String?
+  destAddressLine1    String?
+  destAddressLine2    String?
+  destCity            String?
+  destState           String?
+  destPincode         String?
+  destCountry         String              @default("India")
+  destLat             Float?
+  destLng             Float?
+  paymentMode         ShipmentPaymentMode @default(Prepaid)
+  codAmount           Float               @default(0)
+  codCollected        Float               @default(0)
+  codRemitted         Boolean             @default(false)
+  codRemittanceDate   DateTime?
+  isInsured           Boolean             @default(false)
+  insuredValue        Float?
+  insurancePremium    Float?
+  freightCharge       Float               @default(0)
+  fuelSurcharge       Float               @default(0)
+  handlingCharge      Float               @default(0)
+  packagingCharge     Float               @default(0)
+  insuranceCharge     Float               @default(0)
+  codCharge           Float               @default(0)
+  otherCharges        Float               @default(0)
+  totalShippingCost   Float               @default(0)
+  currency            String              @default("INR")
+  shippingTaxRate     Float               @default(18)
+  shippingTaxAmount   Float               @default(0)
+  billedToCustomer    Boolean             @default(false)
+  customerBilledAmt   Float               @default(0)
+  deliveredTo         String?
+  deliverySignature   String?
+  deliveryPhoto       String?
+  deliveryOtp         String?
+  deliveryOtpVerified Boolean             @default(false)
+  deliveryAttempts    Int                 @default(0)
+  isReturn            Boolean             @default(false)
+  returnReason        String?
+  returnShipmentId    String?
+  originalShipmentId  String?
+  rtoInitiatedAt      DateTime?
+  rtoDeliveredAt      DateTime?
+  labelUrl            String?
+  manifestUrl         String?
+  invoiceUrl          String?
+  notes               String?
+  internalNotes       String?
+  specialInstructions String?
+  isFlagged           Boolean             @default(false)
+  flagReason          String?
+  isHighValue         Boolean             @default(false)
+  requiresSignature   Boolean             @default(false)
+  currentLat          Float?
+  currentLng          Float?
+  currentHeading      Float?
+  currentSpeed        Float?
+  lastLocationAt      DateTime?
+  distanceRemaining   Float?
+  etaUpdatedAt        DateTime?
+  routePolyline       String?
+  isLiveTracking      Boolean             @default(false)
+  geofenceRadius      Int                 @default(500)
+  arrivedAtOrigin     Boolean             @default(false)
+  arrivedAtDest       Boolean             @default(false)
+  carrierResponse     Json?
+  createdById         String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  manifestItems       ManifestItem[]
+  originalReturns     ReturnRequest[]     @relation("OriginalShipment")
+  returnShipments     ReturnRequest?      @relation("ReturnShipment")
+  events              ShipmentEvent[]
+  items               ShipmentItem[]
+  locations           ShipmentLocation[]
+  packages            ShipmentPackage[]
+  carrier             Carrier?            @relation(fields: [carrierId], references: [id])
+  company             Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer            Customer?           @relation(fields: [customerId], references: [id])
+  deliverySlot        DeliverySlot?       @relation(fields: [deliverySlotId], references: [id])
+  driver              Driver?             @relation(fields: [driverId], references: [id])
+  invoice             Invoice?            @relation(fields: [invoiceId], references: [id])
+  purchaseOrder       PurchaseOrder?      @relation(fields: [purchaseOrderId], references: [id])
+  salesOrder          SalesOrder?         @relation(fields: [salesOrderId], references: [id])
+  vendor              Vendor?             @relation(fields: [vendorId], references: [id])
+
+  @@unique([companyId, shipmentNumber])
+  @@index([companyId])
+  @@index([trackingNumber])
+  @@index([salesOrderId])
+  @@index([purchaseOrderId])
+  @@index([invoiceId])
+  @@index([customerId])
+  @@index([vendorId])
+  @@index([carrierId])
+  @@index([status])
+  @@index([type])
+  @@index([scheduledPickup])
+  @@index([estimatedDelivery])
+  @@map("shipments")
+}
+
+model ShipmentItem {
+  id                  String    @id @default(cuid())
+  shipmentId          String
+  itemId              String?
+  sku                 String?
+  title               String
+  description         String?
+  quantity            Float
+  unitPrice           Float     @default(0)
+  totalValue          Float     @default(0)
+  weight              Float?
+  length              Float?
+  width               Float?
+  height              Float?
+  hsnCode             String?
+  salesOrderItemId    String?
+  purchaseOrderItemId String?
+  invoiceItemId       String?
+  batchNumber         String?
+  serialNumbers       String[]
+  expiryDate          DateTime?
+  quantityPicked      Float     @default(0)
+  quantityPacked      Float     @default(0)
+  quantityShipped     Float     @default(0)
+  quantityDelivered   Float     @default(0)
+  quantityReturned    Float     @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  item                Item?     @relation(fields: [itemId], references: [id])
+  shipment            Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId])
+  @@index([itemId])
+  @@map("shipment_items")
+}
+
+model ShipmentPackage {
+  id             String        @id @default(cuid())
+  shipmentId     String
+  packageNumber  String
+  trackingNumber String?
+  length         Float?
+  width          Float?
+  height         Float?
+  weight         Float?
+  packageType    PackageType   @default(Box)
+  declaredValue  Float         @default(0)
+  status         PackageStatus @default(Created)
+  photoUrl       String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  shipment       Shipment      @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([shipmentId, packageNumber])
+  @@index([shipmentId])
+  @@map("shipment_packages")
+}
+
+model ShipmentEvent {
+  id             String              @id @default(cuid())
+  shipmentId     String
+  eventType      ShipmentEventType
+  status         ShipmentEventStatus
+  location       String?
+  city           String?
+  state          String?
+  pincode        String?
+  description    String?
+  remarks        String?
+  carrierStatus  String?
+  carrierCode    String?
+  carrierMessage String?
+  eventTime      DateTime            @default(now())
+  createdAt      DateTime            @default(now())
+  createdBy      String?
+  createdByType  EventCreatorType    @default(System)
+  metadata       Json?
+  shipment       Shipment            @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId])
+  @@index([eventTime])
+  @@index([eventType])
+  @@map("shipment_events")
+}
+
+model ShipmentLocation {
+  id         String         @id @default(cuid())
+  shipmentId String
+  latitude   Float
+  longitude  Float
+  heading    Float?
+  speed      Float?
+  altitude   Float?
+  accuracy   Float?
+  deviceId   String?
+  battery    Int?
+  source     LocationSource @default(Driver)
+  address    String?
+  city       String?
+  state      String?
+  recordedAt DateTime       @default(now())
+  createdAt  DateTime       @default(now())
+  shipment   Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId])
+  @@index([recordedAt])
+  @@map("shipment_locations")
+}
+
+model Driver {
+  id              String           @id @default(cuid())
+  companyId       String
+  name            String
+  phone           String
+  email           String?
+  password        String?
+  employeeId      String?
+  status          DriverStatus     @default(Offline)
+  isActive        Boolean          @default(true)
+  currentLat      Float?
+  currentLng      Float?
+  currentHeading  Float?
+  currentSpeed    Float?
+  lastLocationAt  DateTime?
+  vehicleType     VehicleType      @default(Bike)
+  vehicleNumber   String?
+  maxCapacity     Float?
+  currentLoad     Float            @default(0)
+  totalDeliveries Int              @default(0)
+  totalDistance   Float            @default(0)
+  avgDeliveryTime Float?
+  onTimeRate      Float?
+  rating          Float?
+  shiftStart      String?
+  shiftEnd        String?
+  profileImageUrl String?
+  licenseNumber   String?
+  licenseExpiry   DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  locations       DriverLocation[]
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  shipments       Shipment[]
+
+  @@unique([companyId, phone])
+  @@index([companyId])
+  @@index([status])
+  @@index([isActive])
+  @@map("drivers")
+}
+
+model DriverLocation {
+  id         String   @id @default(cuid())
+  driverId   String
+  latitude   Float
+  longitude  Float
+  heading    Float?
+  speed      Float?
+  accuracy   Float?
+  battery    Int?
+  recordedAt DateTime @default(now())
+  driver     Driver   @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([driverId])
+  @@index([recordedAt])
+  @@map("driver_locations")
+}
+
+model DeliverySlot {
+  id            String           @id @default(cuid())
+  companyId     String
+  name          String
+  displayName   String?
+  startTime     String
+  endTime       String
+  slotType      DeliverySlotType @default(Scheduled)
+  maxOrders     Int?
+  basePrice     Float            @default(0)
+  surcharge     Float            @default(0)
+  isActive      Boolean          @default(true)
+  availableDays Int              @default(127)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  company       Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  shipments     Shipment[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@index([isActive])
+  @@map("delivery_slots")
+}
+
+model Manifest {
+  id                 String         @id @default(cuid())
+  companyId          String
+  carrierId          String
+  manifestNumber     String
+  manifestDate       DateTime       @default(now())
+  status             ManifestStatus @default(Open)
+  totalShipments     Int            @default(0)
+  totalWeight        Float          @default(0)
+  totalPieces        Int            @default(0)
+  carrierManifestId  String?
+  carrierManifestUrl String?
+  carrierResponse    Json?
+  manifestUrl        String?
+  pickupScheduled    DateTime?
+  pickupLocation     String?
+  pickupPhone        String?
+  estimatedPickup    String?
+  handedOverAt       DateTime?
+  handoverPerson     String?
+  handoverSignature  String?
+  handoverNotes      String?
+  closedAt           DateTime?
+  closedBy           String?
+  notes              String?
+  createdById        String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  items              ManifestItem[]
+  carrier            Carrier        @relation(fields: [carrierId], references: [id])
+  company            Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, manifestNumber])
+  @@index([companyId])
+  @@index([carrierId])
+  @@index([status])
+  @@index([manifestDate])
+  @@map("manifests")
+}
+
+model ManifestItem {
+  id             String   @id @default(cuid())
+  manifestId     String
+  shipmentId     String
+  shipmentNumber String?
+  trackingNumber String?
+  weight         Float?
+  pieces         Int      @default(1)
+  addedAt        DateTime @default(now())
+  addedBy        String?
+  manifest       Manifest @relation(fields: [manifestId], references: [id], onDelete: Cascade)
+  shipment       Shipment @relation(fields: [shipmentId], references: [id])
+
+  @@unique([manifestId, shipmentId])
+  @@index([manifestId])
+  @@index([shipmentId])
+  @@map("manifest_items")
+}
+
+model ReturnRequest {
+  id                   String            @id @default(cuid())
+  companyId            String
+  returnNumber         String
+  originalShipmentId   String?
+  salesOrderId         String?
+  invoiceId            String?
+  customerId           String?
+  type                 ReturnType        @default(CustomerReturn)
+  reason               String?
+  reasonCode           String?
+  reasonCategory       String?
+  status               ReturnStatus      @default(Requested)
+  pickupName           String?
+  pickupPhone          String?
+  pickupEmail          String?
+  pickupAddressLine1   String?
+  pickupAddressLine2   String?
+  pickupCity           String?
+  pickupState          String?
+  pickupPincode        String?
+  pickupCountry        String            @default("India")
+  pickupScheduled      DateTime?
+  pickupSlot           String?
+  pickupCompleted      DateTime?
+  pickupNotes          String?
+  returnShipmentId     String?           @unique
+  returnTrackingNumber String?
+  returnCarrierId      String?
+  returnItems          Json?
+  qcStatus             QCStatus?
+  qcNotes              String?
+  qcCompletedAt        DateTime?
+  qcCompletedBy        String?
+  qcChecklist          Json?
+  resolution           ReturnResolution?
+  resolutionNotes      String?
+  resolvedAt           DateTime?
+  resolvedBy           String?
+  refundAmount         Float?
+  refundMethod         String?
+  refundStatus         RefundStatus?
+  refundTransactionId  String?
+  refundedAt           DateTime?
+  exchangeOrderId      String?
+  exchangeInvoiceId    String?
+  customerPhotos       String[]
+  qcPhotos             String[]
+  documents            String[]
+  restockable          Boolean           @default(true)
+  restockNotes         String?
+  restockedAt          DateTime?
+  restockedBy          String?
+  declaredValue        Float?
+  actualValue          Float?
+  restockingFee        Float?
+  shippingDeduction    Float?
+  notes                String?
+  customerNotes        String?
+  createdById          String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  company              Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customer             Customer?         @relation(fields: [customerId], references: [id])
+  invoice              Invoice?          @relation("ReturnRequestInvoice", fields: [invoiceId], references: [id])
+  originalShipment     Shipment?         @relation("OriginalShipment", fields: [originalShipmentId], references: [id])
+  returnCarrier        Carrier?          @relation("ReturnCarrier", fields: [returnCarrierId], references: [id])
+  returnShipment       Shipment?         @relation("ReturnShipment", fields: [returnShipmentId], references: [id])
+  salesOrder           SalesOrder?       @relation("ReturnRequestSalesOrder", fields: [salesOrderId], references: [id])
+
+  @@unique([companyId, returnNumber])
+  @@index([companyId])
+  @@index([customerId])
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+  @@map("return_requests")
+}
+
+model EmailTemplate {
+  id                 String            @id @default(cuid())
+  companyId          String
+  type               EmailTemplateType
+  name               String
+  subject            String
+  bodyHtml           String
+  bodyText           String?
+  isActive           Boolean           @default(true)
+  isDefault          Boolean           @default(false)
+  availableVariables Json?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  createdBy          String?
+  company            Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, type, isDefault])
+  @@index([companyId])
+  @@index([type])
+}
+
+model ApprovalRule {
+  id          String             @id @default(cuid())
+  companyId   String
+  name        String
+  entityType  ApprovalEntityType
+  minAmount   Float?
+  maxAmount   Float?
+  approvers   Json
+  isActive    Boolean            @default(true)
+  priority    Int                @default(0)
+  autoApprove Boolean            @default(false)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  createdBy   String?
+  approvals   ApprovalRecord[]
+  company     Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([entityType])
+}
+
+model ApprovalRecord {
+  id             String             @id @default(cuid())
+  companyId      String
+  approvalRuleId String
+  entityType     ApprovalEntityType
+  entityId       String
+  sequence       Int
+  status         ApprovalStatus     @default(Pending)
+  approverId     String?
+  approverRole   String?
+  action         ApprovalAction?
+  comments       String?
+  actionAt       DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  approvalRule   ApprovalRule       @relation(fields: [approvalRuleId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([entityType, entityId])
+  @@index([status])
+}
+
+model KnowledgeBase {
+  id         String           @id @default(cuid())
+  companyId  String
+  title      String
+  content    String
+  summary    String?
+  tags       String[]
+  metadata   Json?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  customerId String?
+  vendorId   String?
+  company    Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  chunks     KnowledgeChunk[]
+
+  @@index([companyId])
+  @@index([vendorId])
+  @@index([customerId])
+  @@map("knowledge_base")
+}
+
+model KnowledgeChunk {
+  id              String        @id @default(cuid())
+  knowledgeBaseId String
+  content         String
+  embedding       Json?
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  knowledgeBase   KnowledgeBase @relation(fields: [knowledgeBaseId], references: [id], onDelete: Cascade)
+
+  @@index([knowledgeBaseId])
+  @@map("knowledge_chunks")
+}
+
+model WhatsAppSession {
+  id          String        @id @default(cuid())
+  companyId   String        @unique
+  status      String        @default("disconnected")
+  phoneNumber String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  lockedAt    DateTime?
+  lockedById  String?
+  keys        WhatsAppKey[]
+  company     Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("whatsapp_sessions")
+}
+
+model WhatsAppKey {
+  id        String          @id @default(cuid())
+  sessionId String
+  keyId     String
+  data      Json
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  session   WhatsAppSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, keyId])
+  @@map("whatsapp_keys")
+}
+
+model WhatsAppContext {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  companyId String
+  updatedAt DateTime @updatedAt
+
+  @@index([phone])
+  @@map("whatsapp_contexts")
+}
+
+model VerificationCode {
+  id         String   @id @default(cuid())
+  companyId  String
+  phone      String
+  otp        String
+  actionType String
+  actionData Json?
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  verified   Boolean  @default(false)
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, phone])
+  @@index([expiresAt])
+  @@map("verification_codes")
+}
+
+model AIAnomaly {
+  id            String   @id @default(cuid())
+  companyId     String
+  type          String
+  severity      String   @default("MEDIUM")
+  description   String
+  status        String   @default("OPEN")
+  referenceType String?
+  referenceId   String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([createdAt])
+  @@map("ai_anomalies")
+}
+
+model Attendance {
+  id         String    @id @default(cuid())
+  employeeId String
+  companyId  String
+  date       DateTime  @default(now())
+  checkIn    DateTime?
+  checkOut   DateTime?
+  location   String?
+  status     String    @default("Present")
+  remarks    String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date])
+  @@index([employeeId])
+  @@index([companyId])
+  @@index([date])
+  @@map("attendances")
+}
+
+model LeaveRequest {
+  id         String   @id @default(cuid())
+  employeeId String
+  companyId  String
+  startDate  DateTime
+  endDate    DateTime
+  type       String
+  reason     String
+  status     String   @default("Pending")
+  approvedBy String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+  @@index([companyId])
+  @@map("leave_requests")
+}
+
+enum RecurringFrequency {
+  Weekly
+  Monthly
+  Quarterly
+  Yearly
+  Custom
+}
+
+enum RecurringStatus {
+  Active
+  Paused
+  Completed
+  Cancelled
+}
+
+enum CustomerNotificationType {
+  InvoiceSent
+  InvoiceReminder
+  PaymentReceived
+  PaymentConfirmed
+  EstimateSent
+  CreditNoteIssued
+  System
+}
+
+enum CustomerDocumentType {
+  PaymentReceipt
+  BankStatement
+  TaxDocument
+  Contract
+  Other
+}
+
+enum DocumentUploadStatus {
+  Pending
+  Reviewed
+  Approved
+  Rejected
+  Filed
+}
+
+enum ContractType {
+  ServiceAgreement
+  SalesContract
+  NDA
+  SLA
+  Subscription
+  Custom
+}
+
+enum ContractStatus {
+  Draft
+  Active
+  PendingAcknowledgment
+  Acknowledged
+  Expired
+  Terminated
+  Renewed
+}
+
+enum TicketStatus {
+  Open
+  InProgress
+  WaitingOnCustomer
+  Resolved
+  Closed
+}
+
+enum TicketPriority {
+  Low
+  Medium
+  High
+  Urgent
+}
+
+enum StockMovementType {
+  Purchase
+  Sale
+  Adjustment
+  Transfer
+  Return
+  Damage
+
+  @@map("stock_movement_type")
+}
+
+enum ProjectStatus {
+  Active
+  OnHold
+  Completed
+  Cancelled
+
+  @@map("project_status")
+}
+
+enum MilestoneStatus {
+  Pending
+  InProgress
+  Completed
+  Invoiced
+
+  @@map("milestone_status")
+}
+
+enum DepreciationMethod {
+  StraightLine
+  ReducingBalance
+  SumOfYearsDigits
+  UnitsOfProduction
+
+  @@map("depreciation_method")
+}
+
+enum AssetStatus {
+  Active
+  Inactive
+  UnderMaintenance
+  Disposed
+  FullyDepreciated
+
+  @@map("asset_status")
+}
+
+enum EmployeeRole {
+  owner
+  admin
+  manager
+  member
+}
+
+enum InvoiceStatus {
+  draft
+  Paid
+  Unpaid
+  PartiallyPaid
+  sent
+  Proforma
+
+  @@map("invoice_status")
+}
+
+enum ReminderFrequency {
+  Once
+  Daily
+  Weekly
+  Custom
+}
+
+enum ReminderChannel {
+  call
+  sms
+  whatsapp
+  email
+  push
+}
+
+enum ReminderStatus {
+  success
+  failed
+  Pending
+}
+
+enum ReminderScheduleStatus {
+  Pending
+  Completed
+  Cancelled
+  Failed
+}
+
+enum AccountCategory {
+  Asset
+  Liability
+  Income
+  Expense
+  Receivable
+  Payable
+
+  @@map("account_category")
+}
+
+enum JournalEntryType {
+  invoice
+  payment
+  general
+  adjustment
+
+  @@map("journal_entry_type")
+}
+
+enum TransactionType {
+  credit
+  debit
+
+  @@map("transaction_type")
+}
+
+enum GSTReportType {
+  GSTR1
+  GSTR3B
+  GSTR9
+  GSTR2A
+}
+
+enum GSTStatus {
+  Draft
+  Generated
+  Reviewed
+  Filed
+  Revised
+}
+
+enum ExpenseStatus {
+  Pending
+  Approved
+  Rejected
+  Paid
+}
+
+enum WorkItemType {
+  Invoice
+  Expense
+  Payment
+  Task
+  Reminder
+}
+
+enum WorkItemPriority {
+  Low
+  Medium
+  High
+  Urgent
+}
+
+enum VendorStatus {
+  Active
+  Inactive
+  Blocked
+  Pending
+  Archived
+}
+
+enum VendorBusinessType {
+  Supplier
+  ServiceProvider
+  Manufacturer
+  Distributor
+  Contractor
+  Consultant
+}
+
+enum VendorDocumentType {
+  GST_Certificate
+  PAN_Card
+  TAN_Document
+  MSME_Certificate
+  Trade_License
+  Contract
+  Agreement
+  Insurance
+  Compliance_Certificate
+  Other
+}
+
+enum VendorTransactionType {
+  Purchase
+  Payment
+  Debit_Note
+  Credit_Note
+  Advance
+  Refund
+}
+
+enum VendorTransactionStatus {
+  AwaitingApproval
+  Disputed
+  Pending
+  Partial
+  Paid
+  Overdue
+  Cancelled
+}
+
+enum VendorNotificationType {
+  PO_ISSUED
+  PO_UPDATED
+  PO_CANCELLED
+  BILL_PAID
+  BILL_PARTIAL_PAID
+  DOCUMENT_APPROVED
+  DOCUMENT_REJECTED
+  GENERAL
+
+  @@map("vendor_notification_type")
+}
+
+enum VendorDocumentStatus {
+  Pending
+  Approved
+  Rejected
+  ConvertedToBill
+
+  @@map("vendor_document_status")
+}
+
+enum VendorBillStatus {
+  Pending
+  InReview
+  Approved
+  Rejected
+  Converted
+
+  @@map("vendor_bill_status")
+}
+
+enum DeliveryStatus {
+  Pending
+  PartialReceived
+  Received
+  Disputed
+
+  @@map("delivery_status")
+}
+
+enum PaymentStatus {
+  Pending
+  Processing
+  Success
+  Failed
+  Refunded
+  Cancelled
+}
+
+enum PaymentType {
+  INVOICE_PAYMENT
+  ADVANCE_DEPOSIT
+}
+
+enum PaymentGateway {
+  Razorpay
+  Stripe
+  PayPal
+  Manual
+}
+
+enum PaymentMethod {
+  UPI
+  Card
+  NetBanking
+  Wallet
+  Cash
+  Cheque
+  BankTransfer
+}
+
+enum VendorPaymentStatus {
+  Pending
+  Processing
+  Success
+  Failed
+  Approved
+  Rejected
+  Cancelled
+
+  @@map("vendor_payment_status")
+}
+
+enum VendorPaymentMethod {
+  BankTransfer
+  UPI
+  Cheque
+  Cash
+  CreditCard
+  DebitCard
+  DD
+  Other
+
+  @@map("vendor_payment_method")
+}
+
+enum VendorPaymentType {
+  General
+  Advance
+  PartialPayment
+  FinalPayment
+  Refund
+  SecurityDeposit
+  Outbound
+
+  @@map("vendor_payment_type")
+}
+
+enum RetryStatus {
+  Pending
+  Processing
+  Completed
+  Failed
+  Cancelled
+
+  @@map("retry_status")
+}
+
+enum SubscriptionPlanType {
+  FreeTrial
+  Monthly
+  Annual
+  Enterprise
+  Legacy
+}
+
+enum BillingCycle {
+  Monthly
+  Yearly
+  OneTime
+}
+
+enum SubscriptionStatus {
+  Trialing
+  Active
+  PastDue
+  Cancelled
+  Expired
+  Suspended
+}
+
+enum SubscriptionAction {
+  Created
+  TrialStarted
+  Activated
+  Upgraded
+  Downgraded
+  Renewed
+  Cancelled
+  Expired
+  Suspended
+  Reactivated
+  PaymentFailed
+  PaymentRetried
+}
+
+enum SubscriptionInvoiceStatus {
+  Pending
+  Paid
+  Failed
+  Cancelled
+  Refunded
+}
+
+enum AdminRole {
+  SuperAdmin
+  Admin
+  Support
+}
+
+enum EnquiryStatus {
+  New
+  Contacted
+  Resolved
+  Closed
+}
+
+enum EstimateStatus {
+  Draft
+  Verified
+  Sent
+  Viewed
+  Accepted
+  Declined
+  Expired
+  Converted
+}
+
+enum CreditNoteStatus {
+  Open
+  Closed
+  Void
+}
+
+enum PurchaseOrderStatus {
+  Draft
+  PendingApproval
+  Approved
+  Sent
+  Acknowledged
+  PartialReceived
+  Received
+  ReadyForBilling
+  Billed
+  PartialPaid
+  Closed
+  Cancelled
+  Disputed
+  Converted
+}
+
+enum NotificationType {
+  INVOICE_CREATED
+  INVOICE_SENT
+  INVOICE_VIEWED
+  INVOICE_PAID
+  INVOICE_PARTIAL_PAYMENT
+  INVOICE_OVERDUE
+  INVOICE_REMINDER_SENT
+  INVOICE_CANCELLED
+  PAYMENT_RECEIVED
+  PAYMENT_FAILED
+  PAYMENT_REFUNDED
+  PAYMENT_RETRY_SCHEDULED
+  SALES_ORDER_CREATED
+  SALES_ORDER_CONFIRMED
+  SALES_ORDER_CONVERTED
+  SHIPMENT_UPDATE
+  CUSTOMER_ADDED
+  CUSTOMER_UPDATED
+  CUSTOMER_PORTAL_ACCESS
+  CUSTOMER_PROFILE_UPDATED
+  CUSTOMER_TICKET_CREATED
+  CUSTOMER_TICKET_REPLIED
+  CUSTOMER_CONTRACT_ACKNOWLEDGED
+  CUSTOMER_DOCUMENT_UPLOADED
+  VENDOR_ADDED
+  VENDOR_PO_SENT
+  VENDOR_PO_ACCEPTED
+  VENDOR_PO_DECLINED
+  VENDOR_PO_UPDATED
+  VENDOR_BILL_RECEIVED
+  VENDOR_DOCUMENT_UPLOADED
+  VENDOR_SHIPMENT_CREATED
+  VENDOR_SHIPMENT_UPDATED
+  VENDOR_PROFILE_UPDATED
+  VENDOR_CONTRACT_ACKNOWLEDGED
+  TEAM_MEMBER_ADDED
+  TEAM_MEMBER_REMOVED
+  TEAM_ROLE_CHANGED
+  TEAM_PERMISSION_UPDATED
+  DOCUMENT_EXPIRING
+  DOCUMENT_EXPIRED
+  DOCUMENT_UPLOADED
+  SECURITY_LOGIN_NEW_DEVICE
+  SECURITY_PASSWORD_CHANGED
+  SECURITY_2FA_ENABLED
+  SECURITY_2FA_DISABLED
+  SECURITY_API_KEY_CREATED
+  SUBSCRIPTION_CREATED
+  SUBSCRIPTION_RENEWED
+  SUBSCRIPTION_EXPIRING
+  SUBSCRIPTION_EXPIRED
+  SUBSCRIPTION_CANCELLED
+  SUBSCRIPTION_UPGRADED
+  SUBSCRIPTION_DOWNGRADED
+  DAILY_DIGEST_READY
+  WEEKLY_REPORT_READY
+  MONTHLY_REPORT_READY
+  CASH_FLOW_ALERT
+  BUDGET_WARNING
+  BUDGET_EXCEEDED
+  SYSTEM_ALERT
+  SYSTEM_MAINTENANCE
+  SYSTEM_UPDATE
+  WELCOME_MESSAGE
+  ONBOARDING_STEP
+  CUSTOM
+  BROADCAST
+  APPROVAL_REMINDER
+  APPROVAL_SUMMARY_REMINDER
+  BUSINESS_ANOMALY
+
+  @@map("notification_type")
+}
+
+enum NotificationCategory {
+  GENERAL
+  BILLING
+  PAYMENTS
+  CUSTOMERS
+  VENDORS
+  TEAM
+  DOCUMENTS
+  SECURITY
+  SUBSCRIPTION
+  REPORTS
+  SYSTEM
+
+  @@map("notification_category")
+}
+
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+
+  @@map("notification_priority")
+}
+
+enum SalesOrderStatus {
+  Draft
+  Confirmed
+  Processing
+  Completed
+  Cancelled
+  OnHold
+}
+
+enum SODeliveryStatus {
+  NotDelivered
+  PartiallyDelivered
+  Delivered
+}
+
+enum BudgetType {
+  Annual
+  Quarterly
+  Monthly
+  Project
+  Department
+}
+
+enum BudgetStatus {
+  Draft
+  Active
+  Closed
+  Archived
+}
+
+enum BudgetFor {
+  Expense
+  Revenue
+  Both
+}
+
+enum TimeEntryStatus {
+  Draft
+  Submitted
+  Approved
+  Invoiced
+  Rejected
+}
+
+enum TimesheetStatus {
+  Draft
+  Submitted
+  Approved
+  Rejected
+}
+
+enum VendorCreditStatus {
+  Open
+  PartiallyUsed
+  Closed
+  Void
+}
+
+enum GRNStatus {
+  Draft
+  PartiallyReceived
+  FullyReceived
+  Inspected
+  Closed
+}
+
+enum BatchStatus {
+  Active
+  Expired
+  Depleted
+}
+
+enum SerialStatus {
+  InStock
+  Reserved
+  Sold
+  Returned
+  Damaged
+}
+
+enum LocationSource {
+  Driver
+  Carrier
+  IoTDevice
+  Manual
+  Webhook
+}
+
+enum CarrierType {
+  Courier
+  Express
+  Freight
+  Postal
+  SelfDelivery
+  Hyperlocal
+}
+
+enum ShipmentType {
+  Outbound
+  Inbound
+  Transfer
+  Return
+  DropShip
+}
+
+enum ShipmentPriority {
+  Critical
+  Express
+  Standard
+  Economy
+}
+
+enum ShipmentMode {
+  Surface
+  Air
+  Rail
+  Sea
+  Express
+}
+
+enum ShipmentStatus {
+  Draft
+  Pending
+  AwaitingPickup
+  PickedUp
+  InTransit
+  AtHub
+  OutForDelivery
+  Delivered
+  PartialDelivered
+  Failed
+  RtoInitiated
+  RtoInTransit
+  RtoDelivered
+  Cancelled
+  OnHold
+  Exception
+}
+
+enum ShipmentPaymentMode {
+  Prepaid
+  COD
+  ToPayCustomer
+  ToPayConsignee
+  Credit
+}
+
+enum PackageType {
+  Box
+  Envelope
+  Pallet
+  Crate
+  Tube
+  Drum
+  Bundle
+  Custom
+}
+
+enum PackageStatus {
+  Created
+  Packed
+  Labeled
+  Picked
+  Shipped
+  Delivered
+  Returned
+}
+
+enum ShipmentEventType {
+  StatusUpdate
+  LocationUpdate
+  Exception
+  Notification
+  DocumentGenerated
+  ManualUpdate
+  CarrierSync
+  DeliveryAttempt
+  ReturnInitiated
+}
+
+enum ShipmentEventStatus {
+  Created
+  Confirmed
+  LabelGenerated
+  ManifestGenerated
+  PickupScheduled
+  PickupCompleted
+  InTransit
+  ReachedHub
+  ProcessingAtHub
+  DispatchedFromHub
+  OutForDelivery
+  DeliveryAttempted
+  Delivered
+  PartialDelivered
+  DeliveryFailed
+  Rescheduled
+  AddressIssue
+  CustomerUnavailable
+  Refused
+  ReturnInitiated
+  ReturnInTransit
+  ReturnDelivered
+  Lost
+  Damaged
+  Cancelled
+  OnHold
+}
+
+enum EventCreatorType {
+  System
+  Carrier
+  User
+  Customer
+  Vendor
+  Webhook
+}
+
+enum DriverStatus {
+  Available
+  OnDelivery
+  Returning
+  OnBreak
+  Offline
+}
+
+enum VehicleType {
+  Bike
+  Scooter
+  ThreeWheeler
+  Van
+  Truck
+  Tempo
+}
+
+enum DeliverySlotType {
+  Express
+  Scheduled
+  NextDay
+  Economy
+}
+
+enum ManifestStatus {
+  Open
+  Closed
+  PickupScheduled
+  PickedUp
+  HandedOver
+  Completed
+  Cancelled
+}
+
+enum ReturnType {
+  CustomerReturn
+  RTO
+  Exchange
+  Defective
+  Warranty
+  Recall
+  WrongItem
+  Damaged
+}
+
+enum ReturnStatus {
+  Requested
+  Pending
+  Approved
+  Rejected
+  PickupScheduled
+  OutForPickup
+  PickedUp
+  InTransit
+  Received
+  InspectionPending
+  Inspecting
+  Inspected
+  ProcessingRefund
+  ProcessingExchange
+  Completed
+  Cancelled
+  Closed
+}
+
+enum QCStatus {
+  Pending
+  InProgress
+  Passed
+  Failed
+  PartialPass
+}
+
+enum ReturnResolution {
+  FullRefund
+  PartialRefund
+  Replacement
+  Exchange
+  Repair
+  StoreCredit
+  Rejected
+  Disposed
+}
+
+enum RefundStatus {
+  Pending
+  Processing
+  Completed
+  Failed
+  Cancelled
+}
+
+enum EmailTemplateType {
+  INVOICE_SENT
+  INVOICE_REMINDER
+  INVOICE_OVERDUE
+  PAYMENT_RECEIVED
+  PAYMENT_FAILED
+  PO_SENT
+  PO_ACCEPTED
+  PO_DECLINED
+  ESTIMATE_SENT
+  BILL_RECEIVED
+  VENDOR_PAYMENT_SENT
+  WELCOME_EMAIL
+  PASSWORD_RESET
+}
+
+enum ApprovalEntityType {
+  PurchaseOrder
+  Bill
+  Expense
+  Invoice
+  VendorPayment
+  CreditNote
+}
+
+// ===== Production-Grade Features =====
+
+model JobQueue {
+  id           String    @id @default(cuid())
+  name         String // 'pdf-generation', 'email-sending', etc.
+  data         Json // Job payload
+  status       JobStatus @default(pending)
+  priority     Int       @default(0)
+  attempts     Int       @default(0)
+  maxAttempts  Int       @default(3)
+  error        String?
+  result       Json?
+  scheduledFor DateTime  @default(now())
+  startedAt    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status, scheduledFor])
+  @@index([name, status])
+  @@map("job_queue")
+}
+
+model RateLimit {
+  id          String   @id @default(cuid())
+  identifier  String // companyId, userId, or IP address
+  action      String // 'invoice:create', 'pdf:download', etc.
+  count       Int      @default(1)
+  windowStart DateTime @default(now())
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([identifier, action, windowStart])
+  @@index([identifier, action, expiresAt])
+  @@map("rate_limits")
+}
+
+model CacheEntry {
+  id        String    @id @default(cuid())
+  key       String    @unique
+  value     Json
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([key, expiresAt])
+  @@map("cache_entries")
+}
+
+enum JobStatus {
+  pending
+  processing
+  completed
+  failed
+  cancelled
+}
+
+enum ApprovalStatus {
+  Pending
+  InProgress
+  Approved
+  Rejected
+  Cancelled
+}
+
+enum ApprovalAction {
+  Approve
+  Reject
+  RequestInfo
+  Delegate
+}
+
+model ImportBatch {
+  id           String    @id @default(cuid())
+  companyId    String
+  createdById  String
+  source       String // 'zoho_books', 'tally_prime', 'busy', 'generic'
+  dataType     String // 'customers', 'vendors', 'products', 'accounts', 'opening_balances'
+  fileName     String
+  totalRows    Int
+  successCount Int       @default(0)
+  errorCount   Int       @default(0)
+  skippedCount Int       @default(0)
+  status       String    @default("pending")
+  errorLog     Json?
+  createdIds   String[]
+  createdAt    DateTime  @default(now())
+  completedAt  DateTime?
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("import_batches")
+}
+
+enum ValuationMethod {
+  FIFO
+  LIFO
+  WeightedAverage
+}
+
+enum GSTRegistrationType {
+  Regular
+  Composition
+  Unregistered
+  Consumer
+  Overseas
+  SEZ
+  UIN
+}
+
+model Broker {
+  id                    String       @id @default(cuid())
+  companyId             String
+  name                  String
+  phone                 String?
+  email                 String?
+  pan                   String?
+  gstin                 String?
+  address               String?
+  defaultCommissionRate Float        @default(0)
+  // ===== Payout Details (Industrial) =====
+  bankName              String?
+  accountNumber         String?
+  ifscCode              String?
+  isActive              Boolean             @default(true)
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  company               Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  salesOrders           SalesOrder[]
+  estimates             Estimate[]
+  invoices              Invoice[]
+  purchaseOrders        PurchaseOrder[]
+  purchaseQuotations    PurchaseQuotation[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("brokers")
+}
+
+model QualityTest {
+  id               String         @id @default(cuid())
+  companyId        String
+  batchInventoryId String         @unique
+  testDate         DateTime       @default(now())
+  moisture         Float?
+  brokenPercentage Float?
+  polishGrade      String?
+  grainLength      Float?
+  admixture        Float?
+  color            String?
+  status           String         @default("Passed")
+  testedBy         String?
+  notes            String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  batch            BatchInventory @relation(fields: [batchInventoryId], references: [id], onDelete: Cascade)
+  company          Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("quality_tests")
+}
+
+model GatePass {
+  id               String       @id @default(cuid())
+  companyId        String
+  gatePassNumber   String
+  type             GatePassType @default(Inbound)
+  truckNumber      String
+  driverName       String?
+  driverPhone      String?
+  transporterName  String?
+  transporterPhone String?
+  weightIn         Float?
+  weightOut        Float?
+  grossWeight      Float?
+  tareWeight       Float?
+  inTime           DateTime     @default(now())
+  outTime          DateTime?
+  status           String       @default("Open") // Open, Completed, Cancelled
+  referenceType    String? // SalesOrder, PurchaseOrder
+  referenceId      String?
+  notes            String?
+  company          Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@unique([companyId, gatePassNumber])
+  @@index([companyId])
+  @@map("gate_passes")
+}
+
+enum GatePassType {
+  Inbound
+  Outbound
+}
+
+model LoadingAdvice {
+  id              String         @id @default(cuid())
+  companyId       String
+  adviceNumber    String
+  salesOrderId    String?
+  purchaseOrderId String? // For Unloading Advice
+  truckNumber     String?
+  driverName      String?
+  brokerName      String?
+  destinationCity String?
+  transporterName String?
+  status          String         @default("Pending") // Pending, Loading, Loaded, Verified, Cancelled
+  verifiedById    String?
+  verifiedAt      DateTime?
+  notes           String?
+  items           LoadingItem[]
+  company         Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  salesOrder      SalesOrder?    @relation(fields: [salesOrderId], references: [id])
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  dispatchOrder   DispatchOrder?
+  Invoice         Invoice?       @relation(fields: [invoiceId], references: [id])
+  invoiceId       String?
+
+  @@unique([companyId, adviceNumber])
+  @@index([companyId])
+  @@map("loading_advices")
+}
+
+model LoadingItem {
+  id          String        @id @default(cuid())
+  adviceId    String
+  itemId      String?
+  description String
+  quantity    Float
+  weight      Float?
+  variety     String?
+  location    String?
+  advice      LoadingAdvice @relation(fields: [adviceId], references: [id], onDelete: Cascade)
+  item        Item?         @relation(fields: [itemId], references: [id])
+
+  @@index([adviceId])
+  @@map("loading_items")
+}
+
+model DispatchOrder {
+  id                  String         @id @default(cuid())
+  companyId           String
+  dispatchOrderNumber String
+  salesOrderId        String
+  loadingAdviceId     String?        @unique
+  actualQuantity      Float?
+  actualWeight        Float?
+  qualityVerified     Boolean        @default(false)
+  qualityVerifiedById String?
+  status              String         @default("Draft") // Draft, Dispatched, Delivered, Cancelled
+  company             Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  salesOrder          SalesOrder     @relation(fields: [salesOrderId], references: [id])
+  loadingAdvice       LoadingAdvice? @relation(fields: [loadingAdviceId], references: [id])
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  Invoice             Invoice[]
+
+  @@unique([companyId, dispatchOrderNumber])
+  @@index([companyId])
+  @@map("dispatch_orders")
+}
+
+model QualityVerification {
+  id               String    @id @default(cuid())
+  companyId        String
+  referenceType    String // SalesOrder, PurchaseOrder, DispatchOrder, GRN
+  referenceId      String
+  parameterDetails Json // Store specific metrics (Moisture, etc.)
+  status           QCStatus  @default(Pending)
+  performedById    String?
+  performedAt      DateTime?
+  notes            String?
+  company          Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([companyId])
+  @@index([referenceId])
+  @@map("quality_verifications")
+}
+
+model PurchaseQuotation {
+  id              String                  @id @default(cuid())
+  companyId       String
+  vendorId        String
+  quotationNumber String
+  referenceNumber String?
+  date            DateTime                @default(now())
+  expiryDate      DateTime?
+  subtotal        Float                   @default(0)
+  discountAmount  Float                   @default(0)
+  taxAmount       Float                   @default(0)
+  totalAmount     Float                   @default(0)
+  status          PurchaseQuotationStatus @default(Draft)
+  notes           String?
+  terms           String?
+  items           PurchaseQuotationItem[]
+  pdfUrl          String?
+  pdfStatus       String?                 @default("pending")
+  pdfGeneratedAt  DateTime?
+  pdfError        String?
+  brokerId        String?
+  broker          Broker?                 @relation(fields: [brokerId], references: [id])
+  brokerage       Float?                  @default(0)
+  cd              Float?                  @default(0)
+  company         Company                 @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  vendor          Vendor                  @relation(fields: [vendorId], references: [id])
+  createdById     String
+  createdBy       User                    @relation(fields: [createdById], references: [id])
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  @@unique([companyId, quotationNumber])
+  @@index([companyId])
+  @@index([vendorId])
+  @@index([brokerId])
+  @@map("purchase_quotations")
+}
+
+model PurchaseQuotationItem {
+  id                  String            @id @default(cuid())
+  purchaseQuotationId String
+  itemId              String?
+  description         String
+  quantity            Float             @default(1)
+  rate                Float             @default(0)
+  taxRate             Float             @default(0)
+  discount            Float             @default(0)
+  amount              Float             @default(0)
+  hsnCode             String?
+  unit                String?
+  sortOrder           Int               @default(0)
+  purchaseQuotation   PurchaseQuotation @relation(fields: [purchaseQuotationId], references: [id], onDelete: Cascade)
+  item                Item?             @relation(fields: [itemId], references: [id])
+
+  @@index([purchaseQuotationId])
+  @@map("purchase_quotation_items")
+}
+
+enum PurchaseQuotationStatus {
+  Draft
+  Verified
+  Accepted
+  Declined
+  Expired
+  Converted
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 12px; line-height: 1.4; color: #333; }
+        .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        .title { font-size: 18px; font-weight: bold; text-transform: uppercase; }
+        .subtitle { font-size: 14px; margin-top: 5px; }
+        .section { margin-bottom: 20px; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .label { font-weight: bold; width: 40%; }
+        .value { width: 60%; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f4f4f4; font-weight: bold; }
+        .footer { margin-top: 40px; text-align: right; }
+        .signature { border-top: 1px solid #333; display: inline-block; width: 200px; padding-top: 5px; text-align: center; }
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 100px; color: rgba(0,0,0,0.05); z-index: -1; }
+    </style>
+</head>
+<body>
+    <div class="watermark">FORM 27D</div>
+
+    <div class="header">
+        <div class="title">FORM NO. 27D</div>
+        <div class="subtitle">[See rule 37D]</div>
+        <div class="subtitle">Certificate of Collection of Tax at Source under Section 206C of the Income-tax Act, 1961</div>
+    </div>
+
+    <div class="section">
+        <div class="row">
+            <span class="label">Certificate No:</span>
+            <span class="value">{{certificateNumber}}</span>
+        </div>
+        <div class="row">
+            <span class="label">Last updated on:</span>
+            <span class="value">{{date}}</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <table style="width: 100%; border: none;">
+            <tr>
+                <td style="width: 50%; border: none; vertical-align: top;">
+                    <strong>Name and address of person collecting tax:</strong><br>
+                    {{collectorName}}<br>
+                    {{collectorAddress}}
+                </td>
+                <td style="width: 50%; border: none; vertical-align: top;">
+                    <strong>Name and address of person to whom collected:</strong><br>
+                    {{collecteeName}}<br>
+                    {{collecteeAddress}}
+                </td>
+            </tr>
+            <tr>
+                <td style="border: none;">
+                    <strong>PAN of Deductor:</strong> {{collectorPan}}<br>
+                    <strong>TAN of Deductor:</strong> {{collectorTan}}
+                </td>
+                <td style="border: none;">
+                    <strong>PAN of Collectee:</strong> {{collecteePan}}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h3>Details of Tax Collected and Deposited</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>S.No.</th>
+                    <th>Amount of Receipt/Debited (Rs.)</th>
+                    <th>Nature of Collection</th>
+                    <th>Date of Receipt/Debit</th>
+                    <th>Amount of Tax Collected (Rs.)</th>
+                    <th>Date of Collection</th>
+                    <th>Rate of TCS (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#items}}
+                <tr>
+                    <td>{{sNo}}</td>
+                    <td>{{amountReceived}}</td>
+                    <td>{{natureOfCollection}}</td>
+                    <td>{{dateOfReceipt}}</td>
+                    <td>{{taxCollected}}</td>
+                    <td>{{dateOfCollection}}</td>
+                    <td>{{rate}}</td>
+                </tr>
+                {{/items}}
+            </tbody>
+            <tfoot>
+                 <tr>
+                    <td colspan="4" style="text-align: right; font-weight: bold;">Total</td>
+                    <td style="font-weight: bold;">{{totalTaxCollected}}</td>
+                    <td colspan="2"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="section">
+        <p>
+            I, <strong>{{authorizedPerson}}</strong>, working in the capacity of <strong>{{designation}}</strong> do hereby certify that a sum of Rs. <strong>{{totalTaxWords}}</strong> has been collected at source and paid to the credit of the Central Government as per details given above.
+        </p>
+        <p>
+            Place: {{place}}<br>
+            Date: {{date}}
+        </p>
+    </div>
+
+    <div class="footer">
+        <div class="signature">
+            Signature of person responsible for collecting tax
+        </div>
+        <br>
+        <strong>{{collectorName}}</strong>
+    </div>
+
+</body>
+</html>

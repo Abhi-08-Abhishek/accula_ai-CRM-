@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Build & IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & Temp
+logs/
+*.log
+tmp/
+temp/
+
+# Documentation & Tests
+README.md
+CHANGELOG.md
+*.test.js
+*.spec.js
+__tests__/
+coverage/
+.nyc_output/
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db

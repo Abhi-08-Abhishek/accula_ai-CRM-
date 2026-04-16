@@ -1,0 +1,86 @@
+services:
+  backend:
+    build:
+      context: ./backend-unified
+      dockerfile: Dockerfile
+    image: accula/backend:latest
+    container_name: accula-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8081" # Changed: only bind to localhost
+    env_file:
+      - ./backend-unified/.env
+    environment:
+      - PORT=8081
+      - NODE_ENV=production
+    volumes:
+      - backend_logs:/app/logs
+    networks:
+      - accula-network
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:8081/health" ]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: accula/frontend:latest
+    container_name: accula-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000" # Changed: bind to port 3000 on localhost only
+    env_file:
+      - ./frontend/.env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - accula-network
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000" ]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1G
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  accula-network:
+    driver: bridge
+    name: accula-net
+
+volumes:
+  backend_logs:
+    name: accula-backend-logs
